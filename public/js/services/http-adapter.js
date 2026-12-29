@@ -20,6 +20,7 @@ async function call(method, path, { query, body } = {}) {
   try { data = await res.json(); } catch { /* non-JSON error page */ }
   if (res.ok) return data;
   if (res.status === 401 && !path.startsWith('/api/auth/login')) sessionEnded(data?.error === 'session_expired');
+  if (data?.error === 'account_banned' && location.pathname !== '/appeal') location.assign('/appeal');
   let message = data?.message || 'Something went wrong. Please try again.';
   if (res.status === 429 && data?.retryAfter) {
     const m = Math.ceil(data.retryAfter / 60);
@@ -72,7 +73,7 @@ export function createHttpAdapter() {
   return {
     isMock: false,
     // Which later-phase areas have a working back end. Flip when the API stops answering 501.
-    features: { chat: true, reports: false, stats: false },
+    features: { chat: true, reports: true, stats: false },
     auth: {
       async session() {
         const d = await call('GET', '/api/auth/session');
@@ -121,7 +122,25 @@ export function createHttpAdapter() {
       connect: connectChat
     },
     // Later phase: Phase 5 (reporting back end, owner inbox/statistics).
-    reports: { create: later('Reporting'), list: later('The report inbox'), get: later('The report inbox'), update: later('The report inbox'), counts: later('The report inbox') },
+    mod: {
+      warnings: () => call('GET', '/api/chat/warnings/mine'),
+      chat: (body) => call('POST', '/api/chat/moderation', { body }),
+      setModerator: (id, body) => call('PUT', `/api/chat/moderators/${encodeURIComponent(id)}`, { body }),
+      mine: () => call('GET', '/api/sanctions/mine'),
+      appeal: (id, body) => call('POST', `/api/sanctions/${id}/appeal`, { body }),
+      issue: (body) => call('POST', '/api/sanctions', { body }),
+      appeals: () => call('GET', '/api/appeals'),
+      decide: (id, body) => call('PATCH', `/api/appeals/${id}`, { body }),
+      setAdmin: (id, body) => call('PUT', `/api/platform-admins/${encodeURIComponent(id)}`, { body })
+    },
+    reports: {
+      create: (body) => call('POST', '/api/reports', { body }),
+      list: (query) => call('GET', '/api/reports', { query }),
+      get: (id) => call('GET', `/api/reports/${encodeURIComponent(id)}`),
+      update: (id, body) => call('PATCH', `/api/reports/${encodeURIComponent(id)}`, { body }),
+      counts: () => call('GET', '/api/reports/counts'),
+      audit: () => call('GET', '/api/owner/audit')
+    },
     stats: { overview: later('The owner dashboard') }
   };
 }

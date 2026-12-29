@@ -94,3 +94,18 @@ Status: **implemented and locally verified; not user-approved; not deployed.** R
 - Extended router, session/member/post queries, API adapter, chat and profile pages, styles, `sw.js` (static-v4). Updated `instructions.md` (approved expiry and titles), docs and `progress.md`.
 - Tests and limits: see `progress.md`, "Community Chat and titles". Nothing deployed.
 - User decision: VIP and Content Creator are assigned and removed by the Owner only (`src/api/titles.ts`). Retested.
+
+## 2026-12-29 — Reports workflow
+Added src/api/reports.ts and migrations/0005_report_review.sql; connected router, HTTP adapter and inbox page; bumped service worker cache. 15 API checks passed on an in-memory SQLite shim.
+
+## 2026-12-29 — Policy integration
+Added docs/community-policy.md and the /rules page (service worker v6); added severe-reporter count and Owner-review flag to reports.
+
+## 2026-12-29 — Enforcement and appeals
+Added migration 0006, sanctions API, enforcement checks, appeal and moderation pages; policy addendum; service worker v7.
+
+## 2026-12-29 — Chat moderation
+Added migration 0007, chat-access checks, moderator role and actions, immediate ban disconnect; service worker v8.
+
+## 2026-12-29 — Chat clarifications
+Added Moderator badge, migration 0008 and warning history; documented planned chat appeals; service worker v9.

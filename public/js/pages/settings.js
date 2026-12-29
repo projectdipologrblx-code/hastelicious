@@ -27,7 +27,7 @@ export default async function settings({ params, user: me }) {
   };
   return {
     title: 'Settings',
-    view: () => html`<div class="stack"><h1>Settings</h1>${segmented({ label: 'Settings sections', mode: 'links', active: tab, items: TABS.map(([k, l]) => ({ key: k, label: l, href: `/settings/${k}` })) })}<section class="card stack">${panels[tab]()}</section></div>`,
+    view: () => html`<div class="stack"><h1>Settings</h1><a class="lk" href="/rules">Community Rules</a><a class="lk" href="/appeal">Moderation history and appeals</a><a class="lk" href="/moderation">Moderation (staff)</a>${segmented({ label: 'Settings sections', mode: 'links', active: tab, items: TABS.map(([k, l]) => ({ key: k, label: l, href: `/settings/${k}` })) })}<section class="card stack">${panels[tab]()}</section></div>`,
     mount(el, { rerender }) {
       const snap = () => { const f = el.querySelector('form'); if (f && tab === 'profile') Object.assign(form, Object.fromEntries(new FormData(f))); };
       const off = actions(el, {

@@ -4,6 +4,7 @@
  * one leaves, messages are removed 10 minutes later unless someone returns. The room itself is never removed.
  * Reached only through the Worker, which has already authenticated the member.
  */
+import { chatAccess } from "../lib/chat-access";
 import type { Env } from "../env";
 
 export const IDLE_MS = 10 * 60_000;
@@ -42,6 +43,10 @@ export class ChatRoom {
     if (path === "/messages" && request.method === "POST") {
       const m = (await request.json()) as { id: string; author: { id: number }; body: string; createdAt: string };
       if (!this.live().some((ws) => this.info(ws).userId === m.author.id)) return Response.json({ error: "not_in_room" }, { status: 409 });
+      if (!(await chatAccess(this.env, m.author.id)).send) {
+        await this.broadcast(null); // drops anyone who may no longer be here
+        return Response.json({ error: "restricted" }, { status: 403 });
+      }
       this.state.storage.sql.exec("INSERT INTO messages (id, author_id, body, created_at) VALUES (?, ?, ?, ?)", m.id, m.author.id, m.body, m.createdAt);
       this.state.storage.sql.exec("DELETE FROM messages WHERE seq <= (SELECT MAX(seq) FROM messages) - ?", MAX_MESSAGES);
       await this.broadcast({ type: "message", message: m });
@@ -115,7 +120,10 @@ export class ChatRoom {
       const part = ids.slice(i, i + 90);
       const rows = await this.env.DB.prepare(
         `SELECT s.id FROM sessions s JOIN users u ON u.id = s.user_id AND u.deleted_at IS NULL AND u.account_status = 'active'
-         WHERE s.revoked_at IS NULL AND s.expires_at > ? AND s.id IN (${part.map(() => "?").join(",")})`
+         WHERE s.revoked_at IS NULL AND s.expires_at > ?1
+           AND NOT EXISTS (SELECT 1 FROM sanctions x WHERE x.user_id = u.id AND x.kind = 'ban' AND x.revoked_at IS NULL AND (x.expires_at IS NULL OR x.expires_at > ?1))
+           AND NOT EXISTS (SELECT 1 FROM chat_restrictions r WHERE r.user_id = u.id AND r.removed_at IS NOT NULL)
+           AND s.id IN (${part.map(() => "?").join(",")})`
       ).bind(new Date().toISOString(), ...part).all<{ id: string }>();
       for (const r of rows.results) valid.add(r.id);
     }

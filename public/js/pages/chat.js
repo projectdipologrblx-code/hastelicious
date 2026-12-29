@@ -35,7 +35,7 @@ export default async function chat({ user: me }) {
 
   return {
     title: 'Community Chat', keepScroll: true,
-    view: () => html`<section class="card chat"><div class="ct"><div class="chh"><div class="tt"><h1>${room.name}</h1><small id="counts">${counts()}</small></div><button class="btn sm mute mlbtn" data-a="members" aria-label="Room members">${icon('users')}<span class="lb"> Members</span></button><button class="btn sm mute" data-a="info" aria-label="Room info">${icon('info')}<span class="lb"> Info</span></button></div>
+    view: () => html`<section class="card chat"><div class="ct"><div class="chh"><div class="tt"><h1>${room.name}</h1><small id="counts">${counts()}</small>${room.warning ? html`<small><a class="lk" href="/appeal">View your warnings</a></small>` : ''}${room.canSend ? '' : html`<small role="status">${room.mutedUntil ? `Muted until ${new Date(room.mutedUntil).toLocaleTimeString()}.` : 'You can read but not send messages right now.'}</small>`}</div><button class="btn sm mute mlbtn" data-a="members" aria-label="Room members">${icon('users')}<span class="lb"> Members</span></button><button class="btn sm mute" data-a="info" aria-label="Room info">${icon('info')}<span class="lb"> Info</span></button></div>
 <div style="padding:10px 12px 0">${note('lock', 'Messages here are temporary. They’re removed 10 minutes after the last person leaves.')}</div>
 <div class="msgs" id="msgs" tabindex="0" role="log" aria-label="Chat messages">${feed()}</div>
 <p class="cstat" id="status" role="status">${STATUS[status] ?? ''}</p>

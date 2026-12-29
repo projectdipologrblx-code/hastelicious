@@ -3,6 +3,7 @@
  * Every handler resolves the member from the session cookie; client-supplied user IDs are never trusted.
  * All SQL is parameterised.
  */
+import { assertNotSanctioned } from "../lib/enforce";
 import type { Ctx } from "./types";
 import { ApiError, json, readJson, str } from "../lib/http";
 import { requireAuth, toPublicUser, type Auth, type PublicUser } from "../lib/session";
@@ -119,6 +120,7 @@ export async function listPosts(c: Ctx): Promise<Response> {
 
 export async function createPost(c: Ctx): Promise<Response> {
   const auth = await requireAuth(c.env, c.request, c.url);
+  await assertNotSanctioned(c.env, auth.user.id, "softban");
   const body = validBody((await readJson(c.request)).body, LIMITS.post, "Posts");
   await writeLimit(c.env, auth);
   await hit(c.env, { key: `post:${auth.user.id}`, max: 12, windowSec: 10 * MIN });
@@ -140,7 +142,7 @@ export async function updatePost(c: Ctx): Promise<Response> {
   await writeLimit(c.env, auth);
   await ownPost(c.env, c.params.id, auth);
   // author_id in the WHERE clause keeps the ownership rule atomic with the write.
-  const res = await c.env.DB.prepare("UPDATE posts SET body = ?3, updated_at = ?4 WHERE id = ?1 AND author_id = ?2 AND deleted_at IS NULL")
+  const res = await c.env.DB.prepare("UPDATE posts SET body = ?3, updated_at = ?4 WHERE id = ?1 AND author_id = ?2 AND deleted_at IS NULL AND removed_at IS NULL")
     .bind(c.params.id, auth.user.id, body, new Date().toISOString())
     .run();
   if (!res.meta.changes) throw new ApiError(404, "not_found", "That post doesn’t exist.");
@@ -159,6 +161,7 @@ export async function deletePost(c: Ctx): Promise<Response> {
 
 export async function setReaction(c: Ctx): Promise<Response> {
   const auth = await requireAuth(c.env, c.request, c.url);
+  await assertNotSanctioned(c.env, auth.user.id, "softban");
   const body = await readJson(c.request);
   if (!isReaction(body.reaction)) throw new ApiError(400, "validation_failed", "Choose one of the six reactions.", { field: "reaction" });
   await writeLimit(c.env, auth);
@@ -246,6 +249,7 @@ export async function listComments(c: Ctx): Promise<Response> {
 
 export async function addComment(c: Ctx): Promise<Response> {
   const auth = await requireAuth(c.env, c.request, c.url);
+  await assertNotSanctioned(c.env, auth.user.id, "softban");
   const input = await readJson(c.request);
   const body = validBody(input.body, LIMITS.comment, "Comments");
   const parentId = str(input, "parentId") ?? null;

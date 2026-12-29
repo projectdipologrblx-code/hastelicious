@@ -2,6 +2,7 @@
  * Community Chat API: one permanent room. D1 holds room and membership metadata only; message bodies live in the
  * ChatRoom Durable Object and are never written to D1 or logged.
  */
+import { chatAccess } from "../lib/chat-access";
 import type { Ctx } from "./types";
 import type { Env } from "../env";
 import { ApiError, assertSameOrigin, json, readJson } from "../lib/http";
@@ -50,8 +51,15 @@ export async function notifyRoom(env: Env): Promise<void> {
   }
 }
 
-export async function getRoom(c: Ctx): Promise<Response> {
+async function viewer(c: Ctx) {
   const auth = await requireAuth(c.env, c.request, c.url);
+  const access = await chatAccess(c.env, auth.user.id);
+  if (!access.view) throw new ApiError(403, "chat_removed", "You’ve been removed from Community Chat until a staff member restores you.");
+  return { auth, access };
+}
+
+export async function getRoom(c: Ctx): Promise<Response> {
+  const { auth, access } = await viewer(c);
   const room = await findRoom(c.env);
   await join(c.env, room.id, auth.user.id);
   const count = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM chat_members m JOIN users u ON u.id = m.user_id AND u.deleted_at IS NULL AND u.account_status = 'active' WHERE m.room_id = ?1")
@@ -61,13 +69,16 @@ export async function getRoom(c: Ctx): Promise<Response> {
     name: "Community Chat",
     description: "The one shared room for everyone in Hastelicious.",
     createdAt: room.created_at,
+    canSend: access.send,
+    mutedUntil: access.mutedUntil,
+    warning: access.warning,
     memberCount: count?.n ?? 0,
     onlineCount: (await online(c.env, room.id)).size
   });
 }
 
 export async function listChatMembers(c: Ctx): Promise<Response> {
-  await requireAuth(c.env, c.request, c.url);
+  await viewer(c);
   const room = await findRoom(c.env);
   const here = await online(c.env, room.id);
   const rows = await c.env.DB.prepare(
@@ -81,7 +92,7 @@ export async function listChatMembers(c: Ctx): Promise<Response> {
 }
 
 export async function listMessages(c: Ctx): Promise<Response> {
-  await requireAuth(c.env, c.request, c.url);
+  await viewer(c);
   const room = await findRoom(c.env);
   const res = await stub(c.env, room.id).fetch(`${ROOM_URL}/messages`);
   const { messages } = (await res.json()) as { messages: Stored[] };
@@ -98,6 +109,7 @@ export async function listMessages(c: Ctx): Promise<Response> {
 
 export async function sendMessage(c: Ctx): Promise<Response> {
   const auth = await requireAuth(c.env, c.request, c.url);
+  if (!(await chatAccess(c.env, auth.user.id)).send) throw new ApiError(403, "chat_restricted", "You can’t send messages right now.");
   const input = await readJson(c.request);
   const body = validBody(input.body, CHAT_MAX_LENGTH, "Messages");
   await hit(c.env, { key: `chat:${auth.user.id}`, max: 15, windowSec: 30 });
@@ -105,6 +117,7 @@ export async function sendMessage(c: Ctx): Promise<Response> {
   await join(c.env, room.id, auth.user.id);
   const message = { id: crypto.randomUUID(), author: auth.user, body, createdAt: new Date().toISOString() };
   const res = await stub(c.env, room.id).fetch(`${ROOM_URL}/messages`, { method: "POST", body: JSON.stringify(message) });
+  if (res.status === 403) throw new ApiError(403, "chat_restricted", "You can’t send messages right now.");
   if (res.status === 409) throw new ApiError(409, "not_in_room", "You’re reconnecting to the room. Try again in a moment.");
   if (!res.ok) throw new ApiError(503, "chat_unavailable", "Your message couldn’t be sent. Please try again.");
   return json(message, 201);
@@ -114,7 +127,7 @@ export async function sendMessage(c: Ctx): Promise<Response> {
 export async function openSocket(c: Ctx): Promise<Response> {
   assertSameOrigin(c.request, c.url);
   if (c.request.headers.get("Upgrade")?.toLowerCase() !== "websocket") throw new ApiError(426, "upgrade_required", "This address is for live chat connections.");
-  const auth = await requireAuth(c.env, c.request, c.url);
+  const { auth } = await viewer(c);
   await hit(c.env, { key: `chatws:${auth.user.id}`, max: 30, windowSec: 60 });
   const room = await findRoom(c.env);
   await join(c.env, room.id, auth.user.id);

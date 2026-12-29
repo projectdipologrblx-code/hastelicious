@@ -133,3 +133,35 @@ Status: **implemented and locally tested; not user-approved; not deployed; migra
 - Tests: 61 checks passed (throwaway harness outside the repo: SQLite shim for D1 and the Durable Object, minimal WebSocket server, Chromium at 320/360/1366). Typecheck passed with TypeScript 6 and hand-written Cloudflare type stubs, not `@cloudflare/workers-types`.
 - Not tested: `wrangler dev`, real hibernation/alarms, Safari/Firefox, real devices, screen readers.
 - Open: chat reporting still waits for Phase 5.
+
+## Reports backend and owner inbox (2026-12-29)
+Status: implemented, API tested locally; not user-approved, not deployed; migration 0005 not applied.
+- Submit (member/post/comment, 1-hour cooldown), owner-only list/filter/search/paging/detail/review/severity/note, recent activity. Admin titles grant no report access.
+- Not done: chat-message evidence, owner statistics dashboard, user management, platform settings, Admin panel, softbans/bans/Severe auto-ban (no approved policy in the repo).
+- Not tested: browser UI (mobile/desktop/keyboard), wrangler/D1, typecheck.
+
+## Community Rules and Enforcement Policy (2026-12-29)
+Policy: docs/community-policy.md. Status: partial integration; tested locally; not deployed.
+- Done: public /rules page (Part II), linked from Settings; Owner-review flag at five distinct Severe reporters (dismissed excluded, nothing automatic).
+- Not implemented: softbans, temporary/permanent bans, appeals, Platform Administrator assignment, Community Chat warn/mute/remove/restore.
+- Open questions: softban removal scope; who assigns Platform Administrators; whether "Admin" title is the Community Chat Admin and how Mod is assigned; who sets Severe and over what time window; how banned members reach appeals.
+
+## Enforcement and appeals (2026-12-29)
+Status: implemented, API tested locally; not deployed; migrations 0005 and 0006 not applied.
+- Platform Administrators (Owner-appointed, three separate permissions), softbans, temporary/permanent bans, /appeal and /moderation pages, 30-day Severe window.
+- Assumptions to confirm: Administrators cannot restrict other Administrators; permanent-ban appeals are decided by the Owner; reports keep their captured evidence excerpt (up to 500 characters) after softban removal.
+- Not done: Community Chat Moderator role, warn/mute/remove/restore; disconnecting an already-open chat socket on ban.
+- Not tested: browser UI, wrangler/D1, typecheck.
+
+## Chat moderation and live enforcement (2026-12-29)
+Status: implemented, API and Durable Object logic tested locally with stubs; not deployed; migration 0007 not applied.
+- Moderator role, warn/mute/remove/restore with logging, per-message and per-broadcast revalidation.
+- Assumption to confirm: only the Owner may act on other chat staff.
+- Not done: appeals for chat actions, Moderator badge. Not tested: real WebSockets/hibernation, wrangler, browser UI, typecheck.
+
+## Chat clarifications (2026-12-29)
+Status: implemented, tested locally with stubs; not deployed; migration 0008 not applied.
+- Staff protection and softban read-only behavior confirmed; Moderator badge; warning history.
+- Planned: chat appeals. Open: no member-to-Owner support channel exists in the app.
+
+2026-12-29 update: the owner reports having applied the SQL for the new migrations. This replaces the "not applied" notes above; not independently verified.

@@ -3,6 +3,7 @@
  * SHA-256 digest, so a database leak cannot be replayed as a login. Sessions have an absolute lifetime
  * (expires_at), an idle timeout (last_seen_at) and can be revoked (logout, password change/reset).
  */
+import { assertNotSanctioned } from "./enforce";
 import type { Env } from "../env";
 import { ApiError, cookieName, readCookie, SESSION_MAX_AGE_SECONDS } from "./http";
 import { newSessionToken, sha256Hex } from "./crypto";
@@ -113,7 +114,10 @@ export async function lookupSession(env: Env, request: Request, url: URL): Promi
 /** Resolves the session or throws 401 (distinguishing "never signed in" from "session ended"). */
 export async function requireAuth(env: Env, request: Request, url: URL): Promise<Auth> {
   const s = await lookupSession(env, request, url);
-  if (s.status === "ok") return s.auth;
+  if (s.status === "ok") {
+    await assertNotSanctioned(env, s.auth.user.id, "ban");
+    return s.auth;
+  }
   if (s.status === "expired") throw new ApiError(401, "session_expired", "Your session has ended. Please sign in again.");
   throw new ApiError(401, "unauthenticated", "Please sign in.");
 }

@@ -1,4 +1,5 @@
 /** /api/* routing, CSRF origin check and uniform, non-leaking error handling. */
+import * as chatMod from "./chat-mod";
 import type { Env } from "../env";
 import type { Ctx, Handler } from "./types";
 import { ApiError, assertSameOrigin, errorResponse, json } from "../lib/http";
@@ -6,6 +7,8 @@ import * as auth from "./auth";
 import * as posts from "./posts";
 import * as members from "./members";
 import * as titles from "./titles";
+import * as reports from "./reports";
+import * as sanctions from "./sanctions";
 import * as chat from "./chat";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -52,6 +55,21 @@ const ROUTES: Route[] = [
   route("PUT", "/api/members/:id/titles/:title", titles.grantTitle),
   route("DELETE", "/api/members/:id/titles/:title", titles.revokeTitle),
 
+  route("POST", "/api/reports", reports.createReport),
+  route("GET", "/api/reports", reports.listReports),
+  route("GET", "/api/reports/counts", reports.reportCounts),
+  route("GET", "/api/reports/:id", reports.getReport),
+  route("PATCH", "/api/reports/:id", reports.updateReport),
+  route("GET", "/api/owner/audit", reports.auditLog),
+  route("PUT", "/api/platform-admins/:id", sanctions.setAdmin),
+  route("POST", "/api/sanctions", sanctions.issue),
+  route("GET", "/api/sanctions/mine", sanctions.mine),
+  route("POST", "/api/sanctions/:id/appeal", sanctions.appeal),
+  route("GET", "/api/appeals", sanctions.listAppeals),
+  route("PATCH", "/api/appeals/:id", sanctions.decide),
+  route("PUT", "/api/chat/moderators/:id", chatMod.setModerator),
+  route("POST", "/api/chat/moderation", chatMod.moderate),
+  route("GET", "/api/chat/warnings/mine", chatMod.myWarnings),
   route("GET", "/api/chat/room", chat.getRoom),
   route("GET", "/api/chat/members", chat.listChatMembers),
   route("GET", "/api/chat/messages", chat.listMessages),
@@ -60,7 +78,7 @@ const ROUTES: Route[] = [
 ];
 
 // Areas that belong to later approved phases answer clearly instead of pretending to work.
-const LATER_PHASE = /^\/api\/(reports|stats)(\/|$)/;
+const LATER_PHASE = /^\/api\/(stats)(\/|$)/;
 
 export async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
   try {
