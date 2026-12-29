@@ -1,3 +1,4 @@
+import { unavailable } from '../components/unavailable.js';
 import { html, attr } from '../lib/html.js';
 import { actions } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
@@ -15,6 +16,7 @@ const evidence = (r) => {
 const filters = { status: 'all', category: 'all' }; // kept across navigation within the session
 const statusChip = (s) => chip(REPORT_STATUSES[s], `s-${s}`);
 export default async function reports({ params }) {
+  if (!api.features.reports) return unavailable('Report inbox', 'Report inbox', 'Member reports will arrive here for private review. Reporting is not collecting anything yet.');
   let list = await api.reports.list(filters);
   let sel = params.id ? await api.reports.get(params.id) : null;
   let noteDraft = sel?.ownerNote ?? '';

@@ -1,3 +1,4 @@
+import { unavailable } from '../components/unavailable.js';
 import { html, attr } from '../lib/html.js';
 import { actions } from '../lib/dom.js';
 import { icon } from '../lib/icons.js';
@@ -12,6 +13,7 @@ import { openReportDialog } from '../components/report-dialog.js';
 import { busy } from '../components/states.js';
 import { toast } from '../components/toast.js';
 export default async function chat({ user: me }) {
+  if (!api.features.chat) return unavailable('Chat', 'The Common Room', 'A shared room for live conversation. The room will stay, while messages fade after a short while and are not kept in the main database.');
   const [room, initial, members] = await Promise.all([api.chat.room(), api.chat.messages(), api.chat.members()]);
   let messages = initial, draft = '';
   const memberList = () => members.map((u) => html`<a class="row" href="/user/${u.id}" style="flex-wrap:nowrap">${avatar(u, 30)}<span style="flex:1;min-width:0"><b>${nameWithBadge(u)}</b></span><span class="${u.online ? 'on-dot' : 'off-dot'}" role="img" aria-label="${u.online ? 'online' : 'offline'}"></span></a>`);

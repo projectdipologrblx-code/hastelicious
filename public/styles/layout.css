@@ -25,3 +25,22 @@
 }
 @media(min-width:1120px){.shell.has-aside{grid-template-columns:210px minmax(0,1fr) 300px}.aside{display:flex;flex-direction:column;gap:14px;position:sticky;top:var(--hh);align-self:start;padding:16px 12px 16px 0}}
 @media(min-width:760px){.rail a{border-radius:999px;font-weight:600;transition:background .15s var(--ease)}.rail a[aria-current=page]{box-shadow:inset 0 0 0 1px var(--ln)}.main{padding-top:24px}}
+
+/* Sky motif: theme-coloured evening sky with moon and hills, shared by auth, profile and unavailable states */
+.sky,.banner{background:radial-gradient(circle at 80% 32%,#fff9 0 17px,#fff3 18px 27px,transparent 28px),radial-gradient(2px 2px at 18% 24%,#fff,transparent),radial-gradient(2px 2px at 44% 14%,#fff,transparent),radial-gradient(1.5px 1.5px at 63% 40%,#fff,transparent),radial-gradient(120% 70% at 12% 118%,color-mix(in srgb,var(--a) 70%,#14162b) 0 49%,transparent 50%),radial-gradient(130% 62% at 92% 122%,color-mix(in srgb,var(--a) 55%,#14162b) 0 49%,transparent 50%),linear-gradient(165deg,color-mix(in srgb,var(--a) 75%,#1c1f45),var(--a) 55%,var(--a2))}
+.card.soon{padding:0;overflow:hidden}.soon .sky{height:clamp(150px,30vw,260px)}.soon>.stack{padding:22px}
+.card.me-card{padding:0;overflow:hidden;display:block}.me-card .sky{height:70px}.me-card>.stack{padding:0 16px 16px;margin-top:-28px;gap:8px}.me-card .av{border:3px solid var(--sf)}
+.body.short{font-size:1.3rem;line-height:1.4;letter-spacing:-.01em}
+.post{border-radius:6px var(--r3) var(--r3) var(--r3)}
+.scene{display:flex;align-items:flex-end;min-height:130px;border-radius:var(--r3);width:min(100%,420px);color:#fff;font-weight:700;padding:16px}.scene p{text-shadow:0 1px 8px #0009}
+.auth{align-content:center;gap:14px}
+@media(min-width:900px){.auth{grid-template-columns:minmax(0,520px) 420px;justify-content:center;align-content:center;gap:28px}.scene{width:100%;height:100%;min-height:560px;font-size:1.5rem;padding:32px}}
+.rail .brand{display:none}
+@media(min-width:760px){
+ body{--hh:0px}.hd{display:none}
+ .rail{height:100dvh;top:0;overflow:auto}
+ .rail .brand{display:flex;flex:none;justify-content:flex-start;color:var(--tx);font-size:1.15rem;margin:0 0 14px;padding:4px 8px}
+}
+@media(min-width:960px){.shell.has-aside{grid-template-columns:200px minmax(0,1fr) 270px}.shell.has-aside .aside{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;align-self:start;padding:24px 12px 16px 0}}
+@media(min-width:1120px){.shell.has-aside{grid-template-columns:220px minmax(0,1fr) 310px}}
+.cf .btn{flex:none;white-space:nowrap}

@@ -1,3 +1,4 @@
+import { unavailable } from '../components/unavailable.js';
 import { html } from '../lib/html.js';
 import { actions } from '../lib/dom.js';
 import { api } from '../services/index.js';
@@ -11,6 +12,7 @@ const COLORS = { new: 'var(--a)', reviewing: 'var(--a2)', resolved: 'var(--ok)',
 const kpi = (l, v, s = '') => html`<div class="card kpi"><small>${l}</small><b>${v}</b><small>${s}</small></div>`;
 const row = (l, v) => html`<div class="row"><span>${l}</span><b class="sp">${v}</b></div>`;
 export default async function dashboard() {
+  if (!api.features.stats) return unavailable('Owner dashboard', 'Owner dashboard', 'Aggregate community counts will appear here. No statistics are being shown until they are real.');
   let s = await api.stats.overview(range);
   return {
     title: 'Owner dashboard',

@@ -22,7 +22,7 @@ export default async function profile({ params, user: me }) {
   return {
     title: info.user.displayName,
     view: () => { const u = info.user; return html`<div class="stack"><a class="lk" href="/members">${icon('back')} Members</a><section class="card stack"><div class="banner"></div>
-<div class="prof">${avatar(u, 84)}<div class="sp row">${info.isSelf ? html`<a class="btn sm ghost" href="/settings/profile">Edit profile</a>` : html`<button class="btn sm ${info.isFollowing ? 'ghost' : ''}" data-a="follow" aria-pressed="${info.isFollowing}">${info.isFollowing ? 'Following' : 'Follow'}</button><button class="ib" data-a="reportUser" aria-label="Report this member">${icon('flag')}</button>`}</div></div>
+<div class="prof">${avatar(u, 84)}<div class="sp row">${info.isSelf ? html`<a class="btn sm ghost" href="/settings/profile">Edit profile</a>` : html`<button class="btn sm ${info.isFollowing ? 'ghost' : ''}" data-a="follow" aria-pressed="${info.isFollowing}">${info.isFollowing ? 'Following' : 'Follow'}</button>${!api.features.reports ? '' : html`<button class="ib" data-a="reportUser" aria-label="Report this member">${icon('flag')}</button>`}`}</div></div>
 <div><h1>${nameWithBadge(u)}</h1><small>@${u.username} · Member #${u.id}</small></div><p>${u.bio}</p>
 ${u.verified ? note('shield', 'Verified is recognition of Haste’s official account. It does not give owner or moderator authority.') : ''}
 <div class="stats">${stat(num(info.stats.posts), 'Posts')}${stat(num(info.stats.followers), 'Followers')}${stat(num(info.stats.following), 'Following')}${stat(formatMonthYear(u.joinedAt), 'Joined')}</div></section>

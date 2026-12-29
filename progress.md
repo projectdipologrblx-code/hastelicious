@@ -119,3 +119,9 @@ Status: **implemented and locally verified; not user-approved; not deployed.** R
 - Checked: local `wrangler dev` + local D1: register and post; 6 routes at 320/390/820/1366/1920 in light and dark without horizontal overflow (run before the segmented-tab wrap change); auth routes at 320; theme contrast computed.
 - Typecheck passes only with a temporary version fix: package.json pins `@cloudflare/workers-types` as "5.20261223.1." (trailing dot). Not changed.
 - Not tested: Safari/iOS, Firefox, real devices, screen readers, full keyboard pass, owner pages, dialogs, comments/reactions, remote D1.
+
+## Visual and interaction pass 2 (2026-12-29)
+Status: **partial overhaul; locally checked; not user-approved; not deployed.** No phase change; backend, schema and config untouched.
+- Done: sky motif (auth, profile banner, unavailable states, feed profile panel); desktop side navigation and right column from 960px; designed "not open yet" screens for chat and owner areas; report controls hidden while reporting returns 501 (`api.features`); draft kept across navigation; Ctrl/Cmd+Enter to post; skip link, comment focus, IME Enter and same-page scroll fixes.
+- Checked: Chromium against the real `src/` API on an in-memory SQLite D1 shim (not wrangler/D1): register, draft, post, react, comment; 7 routes at 360/820/1366 without horizontal overflow or page errors. Final CSS touch-ups after that run were not re-checked.
+- Remaining: deeper redesign of members, settings and profile layouts; persistent shell and back/forward scroll restoration; dark mode, themes, Safari/Firefox, devices and screen readers untested; typecheck not run (no backend change).

@@ -84,3 +84,7 @@ Status: **implemented and locally verified; not user-approved; not deployed.** R
 - Checked: local `wrangler dev` + local D1: register and post; 6 routes at 320/390/820/1366/1920 in light and dark without horizontal overflow (run before the segmented-tab wrap change); auth routes at 320; theme contrast computed.
 - Typecheck passes only with a temporary version fix: package.json pins `@cloudflare/workers-types` as "5.20261223.1." (trailing dot). Not changed.
 - Not tested: Safari/iOS, Firefox, real devices, screen readers, full keyboard pass, owner pages, dialogs, comments/reactions, remote D1.
+
+## 2026-12-29 — Visual and interaction pass 2
+- Added `public/js/components/unavailable.js`. Modified `public/js/{main,lib/router,services/http-adapter}.js`, `layout/{app-shell,auth-layout}.js`, `pages/{feed,profile,chat,reports,dashboard}.js`, `components/{post-card,post-controller}.js`, `styles/layout.css`, `sw.js` (static-v3), `progress.md`.
+- Details, checks and limits: see `progress.md`, "Visual and interaction pass 2".

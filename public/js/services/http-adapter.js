@@ -36,6 +36,8 @@ const enc = encodeURIComponent;
 export function createHttpAdapter() {
   return {
     isMock: false,
+    // Which later-phase areas have a working back end. Flip when the API stops answering 501.
+    features: { chat: false, reports: false, stats: false },
     auth: {
       async session() {
         const d = await call('GET', '/api/auth/session');

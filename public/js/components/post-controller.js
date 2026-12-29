@@ -21,6 +21,7 @@ export function createPostController({ posts, replace, remove, me }) {
   const draw = (id) => { const p = byId(id), e = document.getElementById(postDomId(id)); if (!p || !e) return;
     const f = e.contains(document.activeElement) ? { ...document.activeElement.dataset } : null;
     e.outerHTML = toHtml(postCard(p, ui, me()));
+    if (f?.dr) document.querySelector(`#${postDomId(id)} [data-dr="${f.dr}"]`)?.focus({ preventScroll: true });
     if (f?.a) document.querySelector(`#${postDomId(id)} [data-a="${f.a}"]${f.id ? `[data-id="${f.id}"]` : ''}`)?.focus({ preventScroll: true }); };
   const run = async (fn) => { try { await fn(); } catch (e) { toast(e.message || 'Something went wrong.'); } };
   const closePickers = () => document.querySelectorAll('.picker.open').forEach((p) => p.classList.remove('open'));
@@ -63,7 +64,7 @@ export function createPostController({ posts, replace, remove, me }) {
       }
     });
     const onInput = (e) => { if (e.target.dataset?.dr) ui.drafts[e.target.dataset.dr] = e.target.value; };
-    const onKey = (e) => { if (e.key === 'Enter' && e.target.matches('input[data-dr]')) e.target.closest('.cf')?.querySelector('[data-a]')?.click(); if (e.key === 'Escape') { const open = e.target.closest('.picker.open'); closePickers(); open?.closest('.acts').querySelector('[data-a=pick]').focus(); } };
+    const onKey = (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input[data-dr]')) e.target.closest('.cf')?.querySelector('[data-a]')?.click(); if (e.key === 'Escape') { const open = e.target.closest('.picker.open'); closePickers(); open?.closest('.acts').querySelector('[data-a=pick]').focus(); } };
     const onDoc = (e) => { if (!e.target.closest('.picker, [data-a=pick]')) closePickers(); };
     root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); document.addEventListener('click', onDoc);
     return () => { off(); root.removeEventListener('input', onInput); root.removeEventListener('keydown', onKey); document.removeEventListener('click', onDoc); };

@@ -52,19 +52,20 @@ async function show({ route, params, query, path }) {
   else { const m = await route.load(); factory = typeof m === 'function' ? m : m.default; }
   view = await factory({ params, query, path, user, role });
   } catch (err) { console.error(err); view = (await status('failed')())(err); }
-  const badge = role === 'owner' ? (await api.reports.counts().catch(() => ({ new: 0 }))).new : 0;
+  const badge = role === 'owner' && api.features.reports ? (await api.reports.counts().catch(() => ({ new: 0 }))).new : 0;
   if (t !== token) return;
   cleanup?.(); cleanup = null; closeDialog();
+  const same = shown === path, y = scrollY;
   const layout = view.layout === 'auth' || !user ? authLayout : appShell;
   app.innerHTML = toHtml(layout({ content: view.view(), aside: view.aside?.(), path, user, role, badge }));
   const main = app.querySelector('[data-main]');
   const redraw = () => { main.innerHTML = toHtml(view.view()); view.afterRender?.(main); };
   cleanup = view.mount?.(main, { rerender: redraw }) || null;
   view.afterRender?.(main);
-  if (shown && shown !== path) main?.focus({ preventScroll: true });
+  if (shown && !same) main?.focus({ preventScroll: true });
   shown = path;
   document.title = view.title ? `${view.title} · Hastelicious` : 'Hastelicious';
-  if (!view.keepScroll) scrollTo(0, 0);
+  if (!view.keepScroll) scrollTo(0, same ? y : 0);
 }
 
 document.addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) { shown = null; resolve(); } });

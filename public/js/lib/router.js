@@ -22,6 +22,7 @@ function onLinkClick(e) {
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
   const u = new URL(a.href, location.href);
   if (u.origin !== location.origin || !matchRoute(u.pathname)) return;
+  if (a.getAttribute('href').startsWith('#')) return; // in-page links such as “Skip to content”
   e.preventDefault();
   navigate(u.pathname + u.search);
 }
