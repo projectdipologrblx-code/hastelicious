@@ -165,3 +165,8 @@ Status: implemented, tested locally with stubs; not deployed; migration 0008 not
 - Planned: chat appeals. Open: no member-to-Owner support channel exists in the app.
 
 2026-12-29 update: the owner reports having applied the SQL for the new migrations. This replaces the "not applied" notes above; not independently verified.
+
+## Owner Dashboard (owner_dashboard.md)
+- Added `/owner` workspaces and read-only `/api/owner/data/:view` (Owner only). Changes reuse existing endpoints. No migration.
+- Kept existing behaviour for open decisions: current theme, Owner nav entry, Owner-only report inbox.
+- Not done: platform settings editing, reversing a restriction outside appeals, filters/pagination in new lists, live browser and Workers runtime testing.

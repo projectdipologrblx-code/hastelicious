@@ -109,3 +109,6 @@ Added migration 0007, chat-access checks, moderator role and actions, immediate 
 
 ## 2026-12-29 — Chat clarifications
 Added Moderator badge, migration 0008 and warning history; documented planned chat appeals; service worker v9.
+
+## Owner Dashboard
+- New: src/api/owner.ts, public/js/pages/owner.js. Edited: router.ts, http-adapter.js, main.js, app-shell.js, sw.js (cache v10).
