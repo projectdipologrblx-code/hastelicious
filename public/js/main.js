@@ -4,6 +4,8 @@ import { startRouter, navigate, resolve } from './lib/router.js';
 import { initFormBehaviors } from './components/ui.js';
 import { closeDialog } from './components/dialog.js';
 import { appShell } from './layout/app-shell.js';
+import { ownerShell, initOwnerShell } from './layout/owner-shell.js';
+const shellFor = (path, role) => (role === 'owner' && path.startsWith('/owner') ? ownerShell : appShell);
 import { authLayout } from './layout/auth-layout.js';
 import * as statusPages from './pages/status.js';
 import { skeleton } from './components/states.js';
@@ -48,7 +50,7 @@ async function show({ route, params, query, path }) {
   if (route && route.access !== 'public' && !user) return navigate('/login', { replace: true });
   if (user && route && route.access !== 'public' && path !== shown) {
     cleanup?.(); cleanup = null; closeDialog();
-    app.innerHTML = toHtml(appShell({ content: skeleton(3), path, user, role, badge: 0 }));
+    app.innerHTML = toHtml(shellFor(path, role)({ content: skeleton(3), path, user, role, badge: 0 }));
   }
   let factory, view;
   try {
@@ -61,7 +63,7 @@ async function show({ route, params, query, path }) {
   if (t !== token) return;
   cleanup?.(); cleanup = null; closeDialog();
   const same = shown === path, y = scrollY;
-  const layout = view.layout === 'auth' || !user ? authLayout : appShell;
+  const layout = view.layout === 'auth' || !user ? authLayout : shellFor(path, role);
   app.innerHTML = toHtml(layout({ content: view.view(), aside: view.aside?.(), path, user, role, badge }));
   const main = app.querySelector('[data-main]');
   const redraw = () => { main.innerHTML = toHtml(view.view()); view.afterRender?.(main); };
@@ -78,6 +80,7 @@ addEventListener('online', () => { if (app.querySelector('[data-retry]')) { show
 initNetwork();
 initPrefs();
 initFormBehaviors();
+initOwnerShell();
 // Startup needs the session; if that fails (e.g. offline), explain and wait for Retry or reconnect.
 for (;;) {
   try { await refreshSession(); break; } catch (err) {

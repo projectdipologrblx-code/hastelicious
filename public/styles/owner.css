@@ -1,0 +1,20 @@
+/* Owner Dashboard only: fixed dark navy palette with violet and blue accents. */
+html:root:root:has(.ow){color-scheme:dark;--bg:#080b18;--sf:#11162a;--sf2:#181f38;--sf3:#141a30;--ln:#28304f;--tx:#eef0fb;--mu:#a7aecb;--a:#a78bfa;--a2:#5b9dff;--on:#0b0a1c;--ok:#4ade80;--err:#ff8a94}
+.ow{display:flex;min-height:100dvh}
+.onav{width:min(17rem,85vw);height:100dvh;margin:0;inset:0 auto 0 0;padding:14px 10px calc(14px + env(safe-area-inset-bottom));border:0;border-right:1px solid var(--ln);background:var(--sf);color:var(--tx);overflow-y:auto}
+.onav:popover-open{display:block}.onav::backdrop{background:#000a}
+.onav a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px}
+.onav a:hover{background:var(--sf2)}.onav a[aria-current=page]{background:linear-gradient(90deg,#a78bfa33,#5b9dff1a);color:var(--a)}
+.onav p{margin:16px 12px 4px;font-size:.8rem;color:var(--mu)}
+.obody{flex:1;min-width:0}
+.otop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--bg);border-bottom:1px solid var(--ln)}
+.otop details{position:relative}.otop summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.otop details>div{position:absolute;right:0;width:14rem}
+.ocollapse{display:none}
+.omain{max-width:76rem;margin:0 auto;padding:clamp(14px,3vw,28px)}
+.ohero{padding:clamp(18px,4vw,34px);border:1px solid var(--ln);border-radius:18px;background:radial-gradient(28rem 14rem at 95% 0,#5b9dff55,transparent 70%),radial-gradient(22rem 14rem at 70% 120%,#a78bfa55,transparent 70%),var(--sf)}
+.ostats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:12px}.ostats b{display:block;font-size:2rem}
+.otw{padding:0;overflow-x:auto}.ot{width:100%;border-collapse:collapse;font-size:.92rem}.ot th,.ot td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--ln)}
+@media(max-width:699px){.ot thead{display:none}.ot tr,.ot td{display:block}.ot tr{border-bottom:1px solid var(--ln);padding:8px 0}.ot td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 14px;text-align:right}.ot td::before{content:attr(data-l);color:var(--mu);text-align:left}}
+@media(min-width:1000px){.onav{display:block;position:sticky;top:0;flex:none;width:16rem}.omenu{display:none}.ocollapse{display:inline-grid}
+.rail-only .onav{width:4.5rem}.rail-only .onav span:not(.mark),.rail-only .onav p{display:none}}

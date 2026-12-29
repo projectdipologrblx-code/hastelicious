@@ -2,21 +2,18 @@
 import { html } from '../lib/html.js';
 import { api } from '../services/index.js';
 
-const GROUPS = [
-  ['', [['', 'Platform overview']]],
-  ['Account management', [['members', 'Members'], ['administrators', 'Platform administrators']]],
-  ['Trust and safety', [['reports', 'Reports management'], ['enforcement', 'Enforcement'], ['appeals', 'Appeals']]],
-  ['Community management', [['community-chat', 'Community Chat'], ['chat-staff', 'Chat staff']]],
-  ['Platform administration', [['settings', 'Platform configuration'], ['audit-logs', 'Audit logs']]]
-];
+import { GROUPS } from '../layout/owner-shell.js';
 const when = (v) => (v ? new Date(v).toLocaleString() : '');
 const LABELS = { at: 'When', newThisWeek: 'New in last 7 days', commentsAndReplies: 'Comments and replies', newReports: 'New reports', activeRestrictions: 'Active softbans and bans', mutedUntil: 'Muted until' };
 const label = (k) => LABELS[k] ?? k[0].toUpperCase() + k.slice(1);
 const cell = (k, v) => (['at', 'joined', 'expires', 'revoked', 'mutedUntil', 'removed'].includes(k) ? when(v) : ['reports', 'sanction', 'appeals'].includes(k) ? (v ? 'Yes' : 'No') : v ?? '');
-const list = (items, empty) => items.length
-  ? items.map((r) => html`<div class="card">${Object.entries(r).map(([k, v]) => (cell(k, v) === '' ? '' : html`<div class="row"><small>${label(k)}</small><span class="sp" style="overflow-wrap:anywhere">${cell(k, v)}</span></div>`))}${r.username && r.id ? html`<a class="lk" href="/owner/members?id=${r.id}&q=${r.id}">Open member</a>` : ''}</div>`)
-  : html`<p>${empty}</p>`;
-
+const list = (items, empty) => {
+  if (!items.length) return html`<p class="empty">${empty}</p>`;
+  const keys = Object.keys(items[0]).filter((k) => k !== 'id'), link = items[0].username && items[0].id;
+  return html`<div class="card otw"><table class="ot"><thead><tr>${keys.map((k) => html`<th scope="col">${label(k)}</th>`)}${link ? html`<th scope="col">Manage</th>` : ''}</tr></thead><tbody>${items.map((r) => html`<tr>${keys.map((k) => html`<td data-l="${label(k)}">${cell(k, r[k]) === '' ? '–' : cell(k, r[k])}</td>`)}${link ? html`<td data-l="Manage"><a class="lk" href="/owner/members?id=${r.id}&q=${r.id}">Open member</a></td>` : ''}</tr>`)}</tbody></table></div>`;
+};
+const ABOUT = { overview: 'Live counts and recent activity.', members: 'Find members and review their history.', administrators: 'Appoint platform-wide administrators. This is separate from chat staff.', appeals: 'Review pending appeals independently.', enforcement: 'Softbans and platform bans.', 'community-chat': 'Chat-only warnings, mutes and removals.', 'chat-staff': 'Chat Admins and Moderators. Their authority covers Community Chat only.', settings: 'Owner-controlled settings.', 'audit-logs': 'Read-only administrative history. Dates are UTC; shows matches from the latest 500 events.' };
+const STATS = [['members', 'Total members', 'members'], ['newThisWeek', 'New in last 7 days', 'members'], ['posts', 'Posts', ''], ['commentsAndReplies', 'Comments and replies', ''], ['newReports', 'New reports', 'reports'], ['activeRestrictions', 'Active softbans and bans', 'enforcement']];
 const idField = (id) => html`<label>Member ID<input class="in" name="userId" inputmode="numeric" required value="${id}"></label>`;
 const form = (name, title, id, body) => html`<form class="card stack" data-f="${name}"><h2>${title}</h2>${idField(id)}${body}<button class="btn">Save ${title.toLowerCase()}</button></form>`;
 const options = (name, text, pairs) => html`<label>${text}<select class="in" name="${name}">${pairs.map(([v, t]) => html`<option value="${v}">${t}</option>`)}</select></label>`;
@@ -37,33 +34,36 @@ export default async function owner({ path, query }) {
   const title = GROUPS.flatMap((g) => g[1]).find(([s]) => s === slug)[1];
   const q = query.get('q') ?? '', id = query.get('id') ?? '';
   const view = slug || 'overview';
-  const load = async () => (['reports', 'appeals', 'settings'].includes(view) ? {} : api.owner.get(view, { q }));
+  const status = query.get('status') ?? '', from = query.get('from') ?? '', to = query.get('to') ?? '', page = Math.max(Number(query.get('page')) || 1, 1);
+  const extra = { q, status, from, to, page };
+  const pager = () => html`<div class="row">${page > 1 ? html`<a class="btn ghost sm" href="/owner/members?${new URLSearchParams({ q, status, page: page - 1 })}">Previous</a>` : ''}<small>Page ${page}</small>${d.more ? html`<a class="btn ghost sm" href="/owner/members?${new URLSearchParams({ q, status, page: page + 1 })}">Next</a>` : ''}</div>`;
+  const load = async () => (view === 'appeals' ? api.mod.appeals() : ['reports', 'settings'].includes(view) ? {} : api.owner.get(view, extra));
   let d = await load();
   let m = view === 'members' && id ? await api.owner.get('member', { id }) : null;
-  const search = () => html`<form class="row" action="/owner/${slug}" method="get"><input class="in sp" name="q" value="${q}" aria-label="Search" placeholder="${view === 'members' ? 'Username, name or ID' : 'Action or username'}"><button class="btn">Search</button></form>`;
+  const search = () => html`<form class="row" action="/owner/${slug}" method="get"><input class="in sp" name="q" value="${q}" aria-label="Search" placeholder="${view === 'members' ? 'Username, name or ID' : 'Action or username'}">${view === 'members' ? html`<select class="in" name="status" aria-label="Account status" style="width:auto"><option value="">All statuses</option>${['active', 'suspended', 'deactivated'].map((v) => html`<option value="${v}" ${v === status ? 'selected' : ''}>${v}</option>`)}</select>` : html`<label>From<input class="in" type="date" name="from" value="${from}"></label><label>To<input class="in" type="date" name="to" value="${to}"></label>`}<button class="btn">Search</button></form>`;
   const body = () => {
     switch (view) {
-      case 'overview': return html`${list([d.totals], '')}<p><a class="lk" href="/owner/members">Members</a> <a class="lk" href="/owner/reports">Reports</a> <a class="lk" href="/owner/enforcement">Enforcement</a></p><h2>Recent staff activity</h2>${list(d.recent, 'No staff activity yet.')}`;
-      case 'members': return html`${search()}${m ? html`<h2>Member ${id}</h2>${list(d.items.filter((x) => String(x.id) === id), 'That member was not found.')}<h3>Restrictions</h3>${list(m.restrictions, 'No restrictions.')}<h3>Chat warnings</h3>${list(m.warnings, 'No warnings.')}<h3>Recent posts</h3>${list(m.posts, 'No posts.')}<a class="lk" href="/user/${id}">Public profile</a>${restrictForm(id)}` : list(d.items, 'No members match.')}`;
+      case 'overview': return html`<section class="ohero"><p class="obrand">Hastelicious</p><h1>Owner Dashboard</h1><p>Full control. A better community.</p></section><div class="ostats">${STATS.map(([k, t, to]) => html`<a class="card" href="/owner${to ? '/' + to : ''}"><small>${t}</small><b>${d.totals[k]}</b></a>`)}</div><div class="row"><h2>Recent activity</h2><a class="lk sp" href="/owner/audit-logs">Full audit history</a></div>${list(d.recent, 'No activity yet.')}`;
+      case 'members': return html`${search()}${m ? html`<h2>Member ${id}</h2>${list(d.items.filter((x) => String(x.id) === id), 'That member was not found.')}<h3>Restrictions</h3>${list(m.restrictions, 'No restrictions.')}<h3>Chat warnings</h3>${list(m.warnings, 'No warnings.')}<h3>Recent posts</h3>${list(m.posts, 'No posts.')}<a class="lk" href="/user/${id}">Public profile</a>${restrictForm(id)}` : html`${list(d.items, 'No members match.')}${pager()}`}`;
       case 'administrators': return html`${list(d.items, 'No Platform Administrators.')}${form('admin', 'Permissions', id, html`<label><input type="checkbox" name="reports"> Review reports</label><label><input type="checkbox" name="sanction"> Softbans and temporary bans</label><label><input type="checkbox" name="appeals"> Review appeals</label><small>Saving with nothing ticked removes the administrator.</small>`)}`;
-      case 'appeals': return html`<p>Pending appeals are reviewed on the moderation page.</p><a class="btn" href="/moderation">Review appeals</a>`;
+      case 'appeals': return d.items.length ? html`${d.items.map((a) => html`<section class="card stack"><h2>@${a.username}: ${a.kind}${a.kind === 'ban' ? `, ${a.days ? a.days + ' days' : 'permanent'}` : ''}</h2><p>Reason: ${a.reason}</p><p>Appeal: ${a.appeal_text}</p><p>${a.appeal_evidence ?? ''}</p><div class="row"><button class="btn sm" data-id="${a.id}" data-o="upheld">Uphold</button><button class="btn sm ghost" data-id="${a.id}" data-o="reversed">Reverse</button>${a.kind === 'ban' ? [1, 3, 7].filter((n) => !a.days || n < a.days).map((n) => html`<button class="btn sm mute" data-id="${a.id}" data-o="reduced" data-d="${n}">Reduce to ${n} days</button>`) : ''}</div></section>`)}` : html`<p class="empty">No pending appeals.</p>`;
       case 'enforcement': return html`${restrictForm(id)}<h2>History</h2>${list(d.items, 'No restrictions have been issued.')}`;
       case 'community-chat': return html`<a class="lk" href="/chat">Open Community Chat</a><h2>Muted or removed now</h2>${list(d.items, 'Nobody is muted or removed.')}${chatForm(id)}<h2>Recent chat moderation</h2>${list(d.recent, 'No chat moderation yet.')}`;
       case 'chat-staff': return html`${list(d.items, 'No chat staff.')}${form('mod', 'Moderator role', id, options('action', 'Change', [['grant', 'Assign'], ['revoke', 'Revoke']]))}${form('title', 'Chat Admin title', id, options('action', 'Change', [['grant', 'Assign'], ['revoke', 'Revoke']]))}`;
-      case 'settings': return html`<p>No editable platform settings are available yet.</p>`;
+      case 'settings': return html`<p class="empty">No editable platform settings are available yet.</p>`;
       default: return html`${search()}${list(d.items, 'No matching records.')}`;
     }
   };
   return {
     title,
-    view: () => html`<div class="stack"><details class="card"><summary>Owner menu: ${title}</summary><nav aria-label="Owner modules">${GROUPS.map(([g, items]) => html`<div class="stack">${g ? html`<small>${g}</small>` : ''}${items.map(([s, t]) => html`<a class="lk" href="/owner${s ? '/' + s : ''}" aria-current="${s === slug ? 'page' : 'false'}">${t}</a>`)}</div>`)}</nav></details><h1>${title}</h1><p role="status" data-msg></p>${body()}</div>`,
+    view: () => html`<div class="stack">${slug ? html`<header><h1>${title}</h1><p class="mu">${ABOUT[view]}</p></header>` : ''}<p role="status" data-msg></p>${body()}</div>`,
     mount(el, { rerender }) {
       const submit = async (e) => {
         const f = e.target;
         if (!f.dataset.f) return;
         e.preventDefault();
         const v = Object.fromEntries(new FormData(f));
-        if (!confirm(`Apply this change to member ${v.userId}?`)) return;
+        if (!confirm(`${f.querySelector('h2').textContent}: apply ${v.action ? `“${f.querySelector('[name=action]').selectedOptions[0].text}”` : 'this change'} to member ${v.userId}?`)) return;
         const button = f.querySelector('button');
         button.disabled = true;
         let message = 'Saved.';
@@ -75,8 +75,16 @@ export default async function owner({ path, query }) {
         } catch (err) { message = err.message; button.disabled = false; }
         el.querySelector('[data-msg]').textContent = message;
       };
-      el.addEventListener('submit', submit);
-      return () => el.removeEventListener('submit', submit);
+      const click = async (e) => {
+        const b = e.target.closest('[data-o]');
+        if (!b || !confirm(`${b.textContent} this appeal?`)) return;
+        b.disabled = true;
+        let message = 'Saved.';
+        try { await api.mod.decide(b.dataset.id, { outcome: b.dataset.o, days: Number(b.dataset.d) }); d = await load(); rerender(); } catch (err) { message = err.message; b.disabled = false; }
+        el.querySelector('[data-msg]').textContent = message;
+      };
+      el.addEventListener('submit', submit); el.addEventListener('click', click);
+      return () => { el.removeEventListener('submit', submit); el.removeEventListener('click', click); };
     }
   };
 }
