@@ -122,6 +122,10 @@ export function createHttpAdapter() {
       connect: connectChat
     },
     // Later phase: Phase 5 (reporting back end, owner inbox/statistics).
+    owner: {
+      get: (view, params) => call('GET', `/api/owner/data/${view}?${new URLSearchParams(params)}`),
+      adminTitle: (id, on) => call(on ? 'PUT' : 'DELETE', `/api/members/${encodeURIComponent(id)}/titles/admin`)
+    },
     mod: {
       warnings: () => call('GET', '/api/chat/warnings/mine'),
       chat: (body) => call('POST', '/api/chat/moderation', { body }),

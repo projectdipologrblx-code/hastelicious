@@ -10,6 +10,7 @@ import * as titles from "./titles";
 import * as reports from "./reports";
 import * as sanctions from "./sanctions";
 import * as chat from "./chat";
+import * as owner from "./owner";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface Route {
@@ -60,6 +61,7 @@ const ROUTES: Route[] = [
   route("GET", "/api/reports/counts", reports.reportCounts),
   route("GET", "/api/reports/:id", reports.getReport),
   route("PATCH", "/api/reports/:id", reports.updateReport),
+  route("GET", "/api/owner/data/:view", owner.view),
   route("GET", "/api/owner/audit", reports.auditLog),
   route("PUT", "/api/platform-admins/:id", sanctions.setAdmin),
   route("POST", "/api/sanctions", sanctions.issue),

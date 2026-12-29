@@ -25,6 +25,8 @@ const ROUTES = [
   { path: '/rules', access: 'public', load: page(() => import('./pages/rules.js')) },
   { path: '/appeal', access: 'member', load: page(() => import('./pages/appeal.js')) },
   { path: '/moderation', access: 'member', load: page(() => import('./pages/moderation.js')) },
+  ...['', '/members', '/administrators', '/enforcement', '/appeals', '/community-chat', '/chat-staff', '/settings', '/audit-logs']
+    .map((p) => ({ path: '/owner' + p, access: 'owner', load: page(() => import('./pages/owner.js')) })),
   { path: '/owner/reports', access: 'member', load: page(() => import('./pages/reports.js')) },
   { path: '/owner/reports/:id', access: 'member', load: page(() => import('./pages/reports.js')) },
   { path: '/owner/dashboard', access: 'owner', load: page(() => import('./pages/dashboard.js')) },
