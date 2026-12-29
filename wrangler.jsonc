@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "hastelicious-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "5f6709b7-7e19-4668-a114-a6da229be547",
       "migrations_dir": "migrations"
     }
   ],
