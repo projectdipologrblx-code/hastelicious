@@ -1,10 +1,10 @@
-/* Hastelicious Hastelicious design tokens — themes: Universal + C/J/E/B/L; modes: light/dark (System resolved in JS) */
+/* Hastelicious design tokens — themes: Universal + C/J/E/B/L; modes: light/dark (System resolved in JS) */
 html{--al:#2B6E6A;--a2l:#9AD6CC;--ad:#6CC4BA;--a2d:#245A56}
 html[data-theme=cherry-blossom]{--al:#B8366A;--a2l:#F4B0C8;--ad:#F5A3C2;--a2d:#7A2548}
 html[data-theme=golden-hour]{--al:#8A5A00;--a2l:#F0C25A;--ad:#F2C453;--a2d:#7A5200}
-html[data-theme=sunset-glow]{--al:#C2461A;--a2l:#F5A06A;--ad:#FF9D70;--a2d:#9A2F5F}
+html[data-theme=sunset-glow]{--al:#B9421A;--a2l:#F5A06A;--ad:#FF9D70;--a2d:#9A2F5F}
 html[data-theme=lavender-dream]{--al:#6A4FC0;--a2l:#C2B3F5;--ad:#BBAAFF;--a2d:#4A3A94}
 html[data-theme=royal-rose]{--al:#9B1F4A;--a2l:#E27A9C;--ad:#F28FB0;--a2d:#6E1636}
-html,html[data-mode=light]{--a:var(--al);--a2:var(--a2l);--on:#fff;--bg:color-mix(in srgb,var(--a) 4%,#f8f8fb);--sf:#fff;--sf2:color-mix(in srgb,var(--a) 7%,#fff);--sf3:#fff;--tx:#1d1f2b;--mu:#575d6e;--ln:color-mix(in srgb,var(--a) 11%,#e4e5ec);--ok:#1f7a4d;--warn:#8a5a00;--err:#b3261e;--sh:0 1px 2px rgba(30,30,60,.04),0 10px 30px -18px rgba(30,30,60,.22);--sh2:0 18px 50px -16px rgba(30,30,60,.32);color-scheme:light}
-html[data-mode=dark]{--a:var(--ad);--a2:var(--a2d);--on:#11131c;--bg:color-mix(in srgb,var(--a) 4%,#0e1017);--sf:color-mix(in srgb,var(--a) 4%,#171a23);--sf2:color-mix(in srgb,var(--a) 8%,#20232e);--sf3:color-mix(in srgb,var(--a) 6%,#242836);--tx:#eceef4;--mu:#a3a9ba;--ln:color-mix(in srgb,var(--a) 13%,#2b2f3d);--ok:#6fd39c;--warn:#f0c25a;--err:#ff9b93;--sh:0 1px 0 rgba(255,255,255,.03) inset;--sh2:0 18px 50px -12px rgba(0,0,0,.65);color-scheme:dark}
-html{--r1:10px;--r2:14px;--r3:20px;--ease:cubic-bezier(.2,.8,.2,1);--font:ui-rounded,"SF Pro Rounded",Nunito,"Avenir Next","Segoe UI",system-ui,sans-serif}
+html,html[data-mode=light]{--a:var(--al);--a2:var(--a2l);--on:#fff;--bg:color-mix(in srgb,var(--a) 4%,#f7f7fa);--sf:#fff;--sf2:color-mix(in srgb,var(--a) 6%,#f8f8fb);--sf3:#fff;--tx:#191b26;--mu:#545a6b;--ln:color-mix(in srgb,var(--a) 9%,#e6e7ee);--ok:#1f7a4d;--warn:#8a5a00;--err:#b3261e;--sh:0 1px 2px rgba(30,30,60,.05);--sh2:0 18px 44px -16px rgba(30,30,60,.3);color-scheme:light}
+html[data-mode=dark]{--a:var(--ad);--a2:var(--a2d);--on:#11131c;--bg:color-mix(in srgb,var(--a) 3%,#0d0e14);--sf:color-mix(in srgb,var(--a) 3%,#14161e);--sf2:color-mix(in srgb,var(--a) 7%,#1c1f29);--sf3:color-mix(in srgb,var(--a) 5%,#232734);--tx:#eceef4;--mu:#a3a9ba;--ln:color-mix(in srgb,var(--a) 10%,#282c39);--ok:#6fd39c;--warn:#f0c25a;--err:#ff9b93;--sh:none;--sh2:0 18px 50px -12px rgba(0,0,0,.65);color-scheme:dark}
+html{--r1:10px;--r2:14px;--r3:18px;--ease:cubic-bezier(.2,.8,.2,1);--font:ui-rounded,"SF Pro Rounded",Nunito,"Avenir Next","Segoe UI",system-ui,sans-serif}

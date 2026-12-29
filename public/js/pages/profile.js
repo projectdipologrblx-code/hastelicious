@@ -5,6 +5,7 @@ import { icon } from '../lib/icons.js';
 import { formatMonthYear } from '../lib/time.js';
 import { avatar } from '../components/avatar.js';
 import { nameWithBadge } from '../components/user.js';
+import { roomCard, suggestedCard, loadSuggested } from '../components/community.js';
 import { titleList, titleLabel } from '../components/badges.js';
 import { openDialog, closeDialog } from '../components/dialog.js';
 import { createPostController } from '../components/post-controller.js';
@@ -19,17 +20,19 @@ export default async function profile({ params, user: me }) {
   if (!info) return (await import('./status.js')).notFound();
   const pager = createPager((q) => api.posts.page({ ...q, authorId: info.user.id }), 15);
   await pager.more();
+  const suggested = (await loadSuggested()).filter((u) => u.id !== info.user.id);
   const ctl = createPostController({ posts: () => pager.items, replace: pager.replace, remove: (id) => { pager.remove(id); info.stats.posts = Math.max(0, info.stats.posts - 1); }, me: () => me });
   const stat = (v, l) => html`<span><b>${v}</b><small>${l}</small></span>`;
   return {
     title: info.user.displayName,
-    view: () => { const u = info.user; return html`<div class="stack"><a class="lk" href="/members">${icon('back')} Members</a><section class="card stack"><div class="banner"></div>
-<div class="prof">${avatar(u, 84)}<div class="sp row">${info.isSelf ? html`<a class="btn sm ghost" href="/settings/profile">Edit profile</a>` : html`<button class="btn sm ${info.isFollowing ? 'ghost' : ''}" data-a="follow" aria-pressed="${info.isFollowing}">${info.isFollowing ? 'Following' : 'Follow'}</button>${!api.features.reports ? '' : html`<button class="ib" data-a="reportUser" aria-label="Report this member">${icon('flag')}</button>`}`}</div></div>
-<div><h1>${nameWithBadge(u)}</h1><small>@${u.username} · Member #${u.id}</small></div><p>${u.bio}</p>${titleList(u)}
-${info.manageableTitles.length ? html`<div class="row">${info.manageableTitles.map((t) => html`<button class="btn sm ghost" data-a="title" data-t="${t}">${u.titles.includes(t) ? 'Remove' : 'Give'} ${titleLabel(t)}</button>`)}</div>` : ''}
-${u.verified ? note('shield', 'Verified is recognition of Haste’s official account. It does not give owner or moderator authority.') : ''}
-<div class="stats">${stat(num(info.stats.posts), 'Posts')}${stat(num(info.stats.followers), 'Followers')}${stat(num(info.stats.following), 'Following')}${stat(formatMonthYear(u.joinedAt), 'Joined')}</div></section>
-${pager.items.map((p) => ctl.render(p))}${moreButton(pager, 'Load more posts')}${pager.done && !pager.items.length ? emptyState('No posts yet.') : ''}</div>`; },
+    aside: () => html`${roomCard()}${suggestedCard(suggested)}`,
+    view: () => { const u = info.user; return html`<div class="stack"><section class="hero" aria-label="Profile"><div class="banner"><a class="ib back" href="/members" aria-label="Back to Explore">${icon('back')}</a></div><div class="hbody">
+<div class="prof">${avatar(u, 104)}<div class="sp row">${info.isSelf ? html`<a class="btn sm ghost" href="/settings/profile">Edit profile</a>` : html`<button class="btn sm ${info.isFollowing ? 'ghost' : ''}" data-a="follow" aria-pressed="${info.isFollowing}">${info.isFollowing ? 'Following' : 'Follow'}</button>${!api.features.reports ? '' : html`<button class="ib" data-a="reportUser" aria-label="Report this member">${icon('flag')}</button>`}`}</div></div>
+<div><h1>${nameWithBadge(u)}</h1><small>@${u.username} · Member #${u.id}</small></div>${u.bio ? html`<p class="bio">${u.bio}</p>` : info.isSelf ? html`<p class="mu">No bio yet. <a class="inline" href="/settings/profile">Add one</a>.</p>` : ''}${titleList(u)}
+<div class="stats">${stat(num(info.stats.posts), info.stats.posts === 1 ? 'Post' : 'Posts')}${stat(num(info.stats.followers), info.stats.followers === 1 ? 'Follower' : 'Followers')}${stat(num(info.stats.following), 'Following')}<span class="joined">${icon('clock')} Joined ${formatMonthYear(u.joinedAt)}</span></div>
+${info.manageableTitles.length ? html`<div class="row manage"><small>Manage titles</small>${info.manageableTitles.map((t) => html`<button class="btn sm mute" data-a="title" data-t="${t}">${u.titles.includes(t) ? 'Remove' : 'Give'} ${titleLabel(t)}</button>`)}</div>` : ''}
+${u.verified ? note('shield', 'Verified is recognition of Haste’s official account. It does not give owner or moderator authority.') : ''}</div></section>
+<h2 class="section">Posts</h2>${pager.items.length ? html`<div class="feed">${pager.items.map((p) => ctl.render(p))}</div>` : ''}${moreButton(pager, 'Load more posts')}${pager.done && !pager.items.length ? emptyState(info.isSelf ? 'You haven’t posted yet.' : 'No posts yet.') : ''}</div>`; },
     mount(el, { rerender }) {
       const offP = ctl.attach(el, rerender);
       const off = actions(el, {

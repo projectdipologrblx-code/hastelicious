@@ -9,6 +9,7 @@ import * as statusPages from './pages/status.js';
 import { skeleton } from './components/states.js';
 import { initNetwork } from './lib/net.js';
 import { api } from './services/index.js';
+import { initSearch } from './components/search.js';
 import { session, refreshSession } from './app/session.js';
 
 /** access: 'public' (signed out ok) · 'member' (signed in) · 'owner' (owner only; the server also enforces this). */
@@ -68,11 +69,21 @@ async function show({ route, params, query, path }) {
   if (!view.keepScroll) scrollTo(0, same ? y : 0);
 }
 
+// “Write a post” while already on Home focuses the composer instead of reloading the feed. Registered before the router.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-compose]') || location.pathname !== '/') return;
+  const box = app.querySelector('#composer');
+  if (!box) return;
+  e.preventDefault();
+  box.scrollIntoView({ block: 'center' });
+  box.focus({ preventScroll: true });
+});
 document.addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) { shown = null; resolve(); } });
 addEventListener('online', () => { if (app.querySelector('[data-retry]')) { shown = null; resolve(); } });
 initNetwork();
 initPrefs();
 initFormBehaviors();
+initSearch(navigate);
 // Startup needs the session; if that fails (e.g. offline), explain and wait for Retry or reconnect.
 for (;;) {
   try { await refreshSession(); break; } catch (err) {

@@ -25,6 +25,7 @@ export function createPostController({ posts, replace, remove, me }) {
     if (f?.a) document.querySelector(`#${postDomId(id)} [data-a="${f.a}"]${f.id ? `[data-id="${f.id}"]` : ''}`)?.focus({ preventScroll: true }); };
   const run = async (fn) => { try { await fn(); } catch (e) { toast(e.message || 'Something went wrong.'); } };
   const closePickers = () => document.querySelectorAll('.picker.open').forEach((p) => p.classList.remove('open'));
+  const closeMenus = () => document.querySelectorAll('.menu .pop:not([hidden])').forEach((p) => { p.hidden = true; p.previousElementSibling.setAttribute('aria-expanded', 'false'); });
   async function addComment(postId, parentId, body) {
     const c = await api.comments.add({ postId, parentId, body });
     const pager = pagerFor(postId), list = pager.items;
@@ -42,12 +43,13 @@ export function createPostController({ posts, replace, remove, me }) {
   function attach(root, rerender) {
     const off = actions(root, {
       pe(el) { const id = el.dataset.id; ui.editing.add(id); ui.drafts['e' + id] = byId(id).body; draw(id); document.getElementById(`edit-${id}`)?.focus(); },
-      pc(el) { const id = el.dataset.id; ui.editing.delete(id); delete ui.drafts['e' + id]; draw(id); document.querySelector(`#${postDomId(id)} [data-a="pe"]`)?.focus(); },
+      pc(el) { const id = el.dataset.id; ui.editing.delete(id); delete ui.drafts['e' + id]; draw(id); document.querySelector(`#${postDomId(id)} [data-a="menu"]`)?.focus(); },
+      menu(el) { const pop = el.nextElementSibling, was = !pop.hidden; closeMenus(); closePickers(); if (!was) { pop.hidden = false; el.setAttribute('aria-expanded', 'true'); pop.querySelector('button').focus(); } },
       ps: (el) => busy(el, async () => {
         const id = el.dataset.id, v = (ui.drafts['e' + id] || '').trim(); if (!v) throw new Error('A post can’t be empty.');
         replace(await api.posts.update(id, { body: v })); ui.editing.delete(id); delete ui.drafts['e' + id]; draw(id); toast('Post updated');
       }),
-      pd: (el) => confirmDelete(el.dataset.id, root, rerender),
+      pd: (el) => { closeMenus(); confirmDelete(el.dataset.id, root, rerender); },
       pick(el) { const pk = el.closest('.acts').querySelector('.picker'), was = pk.classList.contains('open'); closePickers(); if (!was) { pk.classList.add('open'); pk.querySelector('button').focus(); } },
       rx: (el) => run(async () => { const p = byId(el.dataset.id); replace(await api.posts.react(p.id, p.myReaction === el.dataset.k ? null : el.dataset.k)); draw(p.id); }),
       tc: (el) => run(async () => { const id = el.dataset.id; if (ui.open.has(id)) ui.open.delete(id); else ui.open.add(id); draw(id); if (ui.open.has(id) && !ui.comments.has(id)) await load(id); }),
@@ -64,8 +66,8 @@ export function createPostController({ posts, replace, remove, me }) {
       }
     });
     const onInput = (e) => { if (e.target.dataset?.dr) ui.drafts[e.target.dataset.dr] = e.target.value; };
-    const onKey = (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input[data-dr]')) e.target.closest('.cf')?.querySelector('[data-a]')?.click(); if (e.key === 'Escape') { const open = e.target.closest('.picker.open'); closePickers(); open?.closest('.acts').querySelector('[data-a=pick]').focus(); } };
-    const onDoc = (e) => { if (!e.target.closest('.picker, [data-a=pick]')) closePickers(); };
+    const onKey = (e) => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('input[data-dr]')) e.target.closest('.cf')?.querySelector('[data-a]')?.click(); if (e.key === 'Escape') { const open = e.target.closest('.picker.open'); closePickers(); open?.closest('.acts').querySelector('[data-a=pick]').focus(); const menu = e.target.closest('.menu'); closeMenus(); menu?.querySelector('[data-a=menu]').focus(); } };
+    const onDoc = (e) => { if (!e.target.closest('.picker, [data-a=pick]')) closePickers(); if (!e.target.closest('.menu')) closeMenus(); };
     root.addEventListener('input', onInput); root.addEventListener('keydown', onKey); document.addEventListener('click', onDoc);
     return () => { off(); root.removeEventListener('input', onInput); root.removeEventListener('keydown', onKey); document.removeEventListener('click', onDoc); };
   }

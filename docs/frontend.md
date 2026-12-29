@@ -14,9 +14,9 @@ public/
     app/session.js           session store (user, role)  — UI gating only; server enforces authorization
     lib/                     html (auto-escaping templates), router, store, prefs, time, dom, icons, constants
     services/                contract.js (API shape) · http-adapter.js (real /api client) · index.js (the switch point)
-    components/              avatar, user (verified badge), ui, dialog, toast, forms, charts,
+    components/              avatar, user (verified badge), ui, dialog, toast, forms, charts, search, community,
                              post-card, post-controller, report-dialog, reactions-dialog
-    layout/                  app-shell (header, rail, tabs, aside) · auth-layout
+    layout/                  app-shell (header, rail, tabs, compose button, side column) · auth-layout
     pages/                   auth, feed, members, profile, chat, reports, dashboard, settings, status
 ```
 
@@ -27,7 +27,7 @@ public/
 - **Events:** delegated via `actions(root, { name(el, event) })` on `data-a="name"` elements; cleanup returned from `mount`.
 - **Routes:** declared in `main.js` with `access: 'public' | 'member' | 'owner'`. Owner pages are not even imported for non-owners; real enforcement is server-side.
 - **Theming:** `data-theme` (universal, cherry-blossom, golden-hour, sunset-glow, lavender-dream, royal-rose) and `data-mode` (light/dark; System resolves via `prefers-color-scheme`).
-  Keys match `profiles.theme_key` / `appearance_mode`. Pass `localStorage` is used only for local appearance and time-zone display preferences.
+  Keys match `profiles.theme_key` / `appearance_mode`. `data-backdrop` (plain, wash, dusk) selects optional art behind the page margins. `localStorage` is used only for local appearance and time-zone display preferences.
 - **Time:** timestamps are UTC ISO strings; `lib/time.js` only converts for display in the chosen IANA zone.
 
 ## Phase 3 integration (done)

@@ -16,6 +16,8 @@ export const categoryLabel = (k) => REPORT_CATEGORIES.find((c) => c.key === k)?.
 export const REPORT_STATUSES = { new: 'New', reviewing: 'Reviewing', resolved: 'Resolved', dismissed: 'Dismissed' };
 export const TARGET_LABELS = { post: 'Post', comment: 'Comment', user: 'Member', chat_behavior: 'Chat behavior' };
 export const MODES = [{ key: 'light', label: 'Light', icon: 'sun' }, { key: 'dark', label: 'Dark', icon: 'moon' }, { key: 'system', label: 'System', icon: 'monitor' }];
+/** Optional background art behind the page margins. Content surfaces stay solid, so text never sits on artwork. */
+export const BACKDROPS = [{ key: 'plain', label: 'Plain' }, { key: 'wash', label: 'Soft glow' }, { key: 'dusk', label: 'Evening sky' }];
 export const THEMES = [
   { key: 'universal', name: 'Universal (default)', letter: '', swatch: '#2B6E6A,#9AD6CC' },
   { key: 'cherry-blossom', name: 'Cherry Blossom', letter: 'C', swatch: '#B8366A,#F4B0C8' },
