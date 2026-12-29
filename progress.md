@@ -1,6 +1,6 @@
 # Hastelicious — Progress Tracker
 
-**Current phase:** Phase 3 — Core Platform & Native Authentication  
+**Current phase:** Phase 4 — Community & Ephemeral Chat (started at the user's request; Phase 3 approval not recorded)
 **Project status:** Phase 3 implemented and locally tested against SQLite (D1 shim); never run on real D1/`wrangler dev`; not deployed; awaiting user review and approval  
 **Stack:** Cloudflare Workers + D1 + Durable Objects  
 **R2:** intentionally disabled/commented out  
@@ -38,7 +38,7 @@
 | 2. Visual Design & UI Approval | Implemented, locally verified; awaiting user approval | Real frontend in `public/` on a mock data adapter; see Phase 2 section and `docs/frontend.md`. Not user-approved yet. |
 | 2.5 UI Refinement & Frontend Completion | Implemented, locally checked; not user-approved | Loading/offline/error states, paging UX, accessibility refinements (details below). |
 | 3. Core Platform & Native Authentication | Implemented, locally tested; not user-approved; not deployed | See "Phase 3" section below. Not run on real D1 or `wrangler dev`. |
-| 4. Community & Ephemeral Chat | Not started | Chat scaffold only; behavior is not implemented. |
+| 4. Community & Ephemeral Chat | Implemented, locally tested; not user-approved; not deployed | See "Community Chat and titles". Not run on `wrangler dev` or real D1/Durable Objects. |
 | 5. Advanced Integrations & Moderation | Not started | Detection and third-party auth are not implemented. |
 | 6. Integration & Finalization | Not started | Not started. |
 
@@ -125,3 +125,11 @@ Status: **partial overhaul; locally checked; not user-approved; not deployed.** 
 - Done: sky motif (auth, profile banner, unavailable states, feed profile panel); desktop side navigation and right column from 960px; designed "not open yet" screens for chat and owner areas; report controls hidden while reporting returns 501 (`api.features`); draft kept across navigation; Ctrl/Cmd+Enter to post; skip link, comment focus, IME Enter and same-page scroll fixes.
 - Checked: Chromium against the real `src/` API on an in-memory SQLite D1 shim (not wrangler/D1): register, draft, post, react, comment; 7 routes at 360/820/1366 without horizontal overflow or page errors. Final CSS touch-ups after that run were not re-checked.
 - Remaining: deeper redesign of members, settings and profile layouts; persistent shell and back/forward scroll restoration; dark mode, themes, Safari/Firefox, devices and screen readers untested; typecheck not run (no backend change).
+
+## Community Chat and titles (2026-12-29)
+Status: **implemented and locally tested; not user-approved; not deployed; migration 0004 not applied anywhere.**
+- Chat: one room, WebSocket delivery, presence, 10-minute inactivity expiry, reconnect. Limits (chosen here, adjustable): 1000 characters, 15 messages per 30 s, newest 500 kept, 5 connections per member.
+- Titles: Owner (`owner_roles`), Admin, Star Creator, VIP, Content Creator, Member; six SVG badges. Owner gives/removes Admin, Star Creator, VIP and Content Creator (VIP and Content Creator Owner-only for now); Admin gives/removes Star Creator; nobody edits their own; Admin cannot touch the Owner.
+- Tests: 61 checks passed (throwaway harness outside the repo: SQLite shim for D1 and the Durable Object, minimal WebSocket server, Chromium at 320/360/1366). Typecheck passed with TypeScript 6 and hand-written Cloudflare type stubs, not `@cloudflare/workers-types`.
+- Not tested: `wrangler dev`, real hibernation/alarms, Safari/Firefox, real devices, screen readers.
+- Open: chat reporting still waits for Phase 5.

@@ -32,7 +32,8 @@ public/
 
 ## Phase 3 integration (done)
 - `services/http-adapter.js` implements `services/contract.js` against `/api/*`; errors reject with `Error(message)` (plus `status`/`code`). A 401 on a protected call fires `hl:session-ended`, which `app/session.js` turns into a signed-out state and a one-time notice on the sign-in page.
-- `chat.*`, `reports.*`, `stats.*` reject with "… isn't available yet." until Phases 4–5.
+- `chat.*` and `titles.*` are live. `reports.*`, `stats.*` reject with "… isn't available yet." until Phase 5.
+- Title badges: `public/assets/badges/*.svg`, rendered by `components/badges.js` (through `nameWithBadge`).
 - Own posts have Edit/Delete; the recovery-PIN page asks for the current password when the server requires it.
 
 ## Known gaps

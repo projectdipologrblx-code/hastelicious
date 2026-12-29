@@ -6,6 +6,7 @@
 import type { Env } from "../env";
 import { ApiError, cookieName, readCookie, SESSION_MAX_AGE_SECONDS } from "./http";
 import { newSessionToken, sha256Hex } from "./crypto";
+import { orderTitles, TITLE_COLS, type Title } from "./titles";
 
 const IDLE_TIMEOUT_MS = 14 * 24 * 60 * 60 * 1000;
 const TOUCH_INTERVAL_MS = 60 * 60 * 1000;
@@ -17,6 +18,8 @@ export interface PublicUser {
   displayName: string;
   avatarKey: string;
   verified: boolean;
+  /** Highest first; ["member"] when no other title applies. */
+  titles: Title[];
 }
 
 export interface Auth {
@@ -42,14 +45,16 @@ interface SessionRow {
   display_name: string;
   avatar_key: string;
   is_owner: number;
+  titles: string | null;
 }
 
-export const toPublicUser = (r: { id: number; username: string; display_name: string; avatar_key: string; is_verified: number }): PublicUser => ({
+export const toPublicUser = (r: { id: number; username: string; display_name: string; avatar_key: string; is_verified: number; titles: string | null; is_owner: number }): PublicUser => ({
   id: r.id,
   username: r.username,
   displayName: r.display_name,
   avatarKey: r.avatar_key,
-  verified: r.is_verified === 1
+  verified: r.is_verified === 1,
+  titles: orderTitles(r.titles, r.is_owner)
 });
 
 export async function createSession(env: Env, userId: number): Promise<{ token: string; expiresAt: string }> {
@@ -78,7 +83,7 @@ export async function lookupSession(env: Env, request: Request, url: URL): Promi
     `SELECT s.id AS sid, s.created_at AS token_created_at, s.expires_at, s.last_seen_at, s.revoked_at,
             u.id AS user_id, u.username, u.account_status, u.is_verified, u.deleted_at,
             p.display_name, p.avatar_key,
-            EXISTS(SELECT 1 FROM owner_roles o WHERE o.user_id = u.id) AS is_owner
+            ${TITLE_COLS}
      FROM sessions s
      JOIN users u ON u.id = s.user_id
      JOIN profiles p ON p.user_id = u.id
@@ -97,7 +102,7 @@ export async function lookupSession(env: Env, request: Request, url: URL): Promi
   return {
     status: "ok",
     auth: {
-      user: toPublicUser({ id: row.user_id, username: row.username, display_name: row.display_name, avatar_key: row.avatar_key, is_verified: row.is_verified }),
+      user: toPublicUser({ id: row.user_id, username: row.username, display_name: row.display_name, avatar_key: row.avatar_key, is_verified: row.is_verified, titles: row.titles, is_owner: row.is_owner }),
       isOwner: row.is_owner === 1,
       sessionId: row.sid,
       sessionCreatedAt: row.token_created_at

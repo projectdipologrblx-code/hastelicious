@@ -3,6 +3,8 @@ import type { Ctx } from "./types";
 import { ApiError, json, readJson, str } from "../lib/http";
 import { requireAuth, toPublicUser, type PublicUser } from "../lib/session";
 import { hit } from "../lib/ratelimit";
+import { TITLE_COLS } from "../lib/titles";
+import { manageableTitles } from "./titles";
 import { LIMITS, likePattern, validAvatarKey, validBio, validDisplayName, validUsername } from "../lib/validate";
 
 interface MemberRow {
@@ -12,6 +14,8 @@ interface MemberRow {
   display_name: string;
   avatar_key: string;
   is_following?: number;
+  titles: string | null;
+  is_owner: number;
 }
 
 const memberId = (raw: string): number => {
@@ -20,7 +24,7 @@ const memberId = (raw: string): number => {
   return n;
 };
 
-const MEMBER_COLS = "u.id, u.username, u.is_verified, pr.display_name, pr.avatar_key";
+const MEMBER_COLS = `u.id, u.username, u.is_verified, pr.display_name, pr.avatar_key, ${TITLE_COLS}`;
 const MEMBER_FROM = "FROM users u JOIN profiles pr ON pr.user_id = u.id";
 const ACTIVE = "u.deleted_at IS NULL AND u.account_status = 'active'";
 
@@ -76,7 +80,8 @@ export async function getMember(c: Ctx): Promise<Response> {
     user: { ...toPublicUser(row), bio: row.bio, joinedAt: row.created_at },
     stats: { posts: stats?.posts ?? 0, followers: stats?.followers ?? 0, following: stats?.following ?? 0 },
     isFollowing: stats?.is_following === 1,
-    isSelf: id === auth.user.id
+    isSelf: id === auth.user.id,
+    manageableTitles: manageableTitles(auth, { id, isOwner: row.is_owner === 1 })
   });
 }
 
@@ -125,6 +130,6 @@ export async function updateProfile(c: Ctx): Promise<Response> {
     if (e instanceof Error && /UNIQUE constraint failed: users\.username/i.test(e.message)) throw new ApiError(409, "username_taken", "That username is already taken.", { field: "username" });
     throw e;
   }
-  const user: PublicUser = { id: auth.user.id, username, displayName, avatarKey, verified: auth.user.verified };
+  const user: PublicUser = { id: auth.user.id, username, displayName, avatarKey, verified: auth.user.verified, titles: auth.user.titles };
   return json(user);
 }

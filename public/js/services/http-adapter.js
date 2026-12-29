@@ -1,7 +1,7 @@
 /**
  * Real API adapter: implements the contract in ./contract.js against the Worker's /api/* endpoints (D1-backed).
  * Authentication is an HttpOnly session cookie set by the server; this code never sees or stores tokens or hashes.
- * Chat, reporting and owner statistics belong to later phases and reject with a clear message instead of faking data.
+ * Reporting and owner statistics belong to later phases and reject with a clear message instead of faking data.
  */
 const OFFLINE = 'You’re offline. Reconnect and try again.';
 
@@ -30,6 +30,41 @@ async function call(method, path, { query, body } = {}) {
   throw err;
 }
 
+/**
+ * Live room socket (receive only). Reconnects with backoff and pings every 30 s so the server knows we're still here.
+ * Returns a function that leaves the room.
+ */
+function connectChat(onEvent) {
+  let ws = null, left = false, delay = 1000, retry = 0, ping = 0, heard = 0;
+  const open = () => {
+    if (left) return;
+    retry = 0;
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/chat/socket`);
+    ws.onopen = () => {
+      delay = 1000; heard = Date.now();
+      ping = setInterval(() => { if (Date.now() - heard > 130000) ws.close(); else if (ws.readyState === 1) ws.send('ping'); }, 30000);
+      onEvent({ type: 'status', status: 'open' });
+    };
+    ws.onmessage = (e) => {
+      heard = Date.now();
+      if (e.data === 'pong') return;
+      try { onEvent(JSON.parse(e.data)); } catch { /* ignore malformed frames */ }
+    };
+    ws.onclose = () => {
+      clearInterval(ping);
+      if (left) return;
+      onEvent({ type: 'status', status: navigator.onLine === false ? 'offline' : 'reconnecting' });
+      // The HTTP call surfaces an ended session (401), which signs the member out.
+      retry = setTimeout(async () => { try { await call('GET', '/api/chat/room'); } catch { /* try the socket anyway */ } open(); }, delay);
+      delay = Math.min(delay * 2, 15000);
+    };
+  };
+  const wake = () => { if (retry) { clearTimeout(retry); open(); } };
+  addEventListener('online', wake);
+  open();
+  return () => { left = true; clearTimeout(retry); clearInterval(ping); removeEventListener('online', wake); ws?.close(1000); };
+}
+
 const later = (what) => async () => { throw new Error(`${what} isn’t available yet.`); };
 const enc = encodeURIComponent;
 
@@ -37,7 +72,7 @@ export function createHttpAdapter() {
   return {
     isMock: false,
     // Which later-phase areas have a working back end. Flip when the API stops answering 501.
-    features: { chat: false, reports: false, stats: false },
+    features: { chat: true, reports: false, stats: false },
     auth: {
       async session() {
         const d = await call('GET', '/api/auth/session');
@@ -75,8 +110,17 @@ export function createHttpAdapter() {
     profile: {
       update: ({ displayName, username, bio, avatarKey }) => call('PATCH', '/api/profile', { body: { displayName, username, bio, avatarKey } })
     },
-    // Later phases: Phase 4 (chat), Phase 5 (reporting back end, owner inbox/statistics).
-    chat: { room: later('Community chat'), messages: later('Community chat'), members: later('Community chat'), send: later('Community chat') },
+    titles: {
+      set: (userId, title, on) => call(on ? 'PUT' : 'DELETE', `/api/members/${enc(userId)}/titles/${enc(title)}`, on ? { body: {} } : undefined)
+    },
+    chat: {
+      room: () => call('GET', '/api/chat/room'),
+      messages: () => call('GET', '/api/chat/messages'),
+      members: () => call('GET', '/api/chat/members'),
+      send: (body) => call('POST', '/api/chat/messages', { body: { body } }),
+      connect: connectChat
+    },
+    // Later phase: Phase 5 (reporting back end, owner inbox/statistics).
     reports: { create: later('Reporting'), list: later('The report inbox'), get: later('The report inbox'), update: later('The report inbox'), counts: later('The report inbox') },
     stats: { overview: later('The owner dashboard') }
   };

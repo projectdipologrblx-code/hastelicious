@@ -5,6 +5,8 @@ import { ApiError, assertSameOrigin, errorResponse, json } from "../lib/http";
 import * as auth from "./auth";
 import * as posts from "./posts";
 import * as members from "./members";
+import * as titles from "./titles";
+import * as chat from "./chat";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 interface Route {
@@ -46,11 +48,19 @@ const ROUTES: Route[] = [
   route("GET", "/api/members/:id", members.getMember),
   route("PUT", "/api/members/:id/follow", members.follow),
   route("DELETE", "/api/members/:id/follow", members.unfollow),
-  route("PATCH", "/api/profile", members.updateProfile)
+  route("PATCH", "/api/profile", members.updateProfile),
+  route("PUT", "/api/members/:id/titles/:title", titles.grantTitle),
+  route("DELETE", "/api/members/:id/titles/:title", titles.revokeTitle),
+
+  route("GET", "/api/chat/room", chat.getRoom),
+  route("GET", "/api/chat/members", chat.listChatMembers),
+  route("GET", "/api/chat/messages", chat.listMessages),
+  route("POST", "/api/chat/messages", chat.sendMessage),
+  route("GET", "/api/chat/socket", chat.openSocket)
 ];
 
 // Areas that belong to later approved phases answer clearly instead of pretending to work.
-const LATER_PHASE = /^\/api\/(chat|reports|stats)(\/|$)/;
+const LATER_PHASE = /^\/api\/(reports|stats)(\/|$)/;
 
 export async function handleApi(request: Request, env: Env, url: URL): Promise<Response> {
   try {

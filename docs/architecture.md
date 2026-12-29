@@ -10,7 +10,7 @@
 `users.id` is `INTEGER PRIMARY KEY AUTOINCREMENT` with a 1–9,999,999 check. SQLite AUTOINCREMENT prevents reuse of previously allocated rowids after deletion. The ID is immutable and is the public profile route key (`/user/{id}`). Once the maximum is reached, inserts fail rather than wrapping or reusing IDs.
 
 ## Chat privacy boundary
-D1 stores room and membership metadata only. Message bodies are not included in the D1 schema. Phase 4 must implement Durable Object-local message storage with a server-authoritative expiration deadline and cleanup. Do not log chat bodies or send them to analytics. The exact expiration duration remains an approval decision.
+D1 stores room and membership metadata only. Message bodies are not included in the D1 schema. `ChatRoom` (one instance) stores messages in DO SQLite. Members are "inside" while they hold a live WebSocket (ping every 30 s; silent for 150 s is dropped). Messages are deleted 10 minutes after the last one leaves; at most the newest 500 are kept. Sending is `POST /api/chat/messages` (session, Origin and rate limit checks) and requires a live socket; the socket only delivers. Do not log chat bodies or send them to analytics.
 
 ## Time
 Persist authoritative timestamps in UTC. Store member time-zone preference as an IANA identifier in `profiles.timezone`. Convert only at display time. Never use localized display values to calculate message expiry.
@@ -26,4 +26,4 @@ Reports are stored in D1 for the private owner inbox. Server-side authorization 
 - Rate limiting is D1-based (`rate_limits`); no extra bindings were added.
 - One user ID, many credentials: `users.id` is permanent; `user_credentials`, `recovery_credentials` and (Phase 5) `external_identities` reference it, so additional login methods attach to the same account and profile.
 - Do not log password hashes, recovery hashes, session tokens, report evidence, or chat bodies.
-- Later-phase API areas (`/api/chat`, `/api/reports`, `/api/stats`) answer 501.
+- Later-phase API areas (`/api/reports`, `/api/stats`) answer 501.

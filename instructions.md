@@ -60,7 +60,7 @@ The community room persists; its message contents are ephemeral and must not be 
 - Use a database-generated, concurrency-safe sequence. Never generate this ID randomly.
 - IDs are permanent and never reused, even after account deletion. Do not wrap the sequence when the cap is reached.
 - Profile route: `/user/{id}`. Username is separate and may change without changing the profile URL.
-- Haste's public account is `@mshuxley25`; a Verified badge is recognition, not platform-owner authority. Do not invent titles such as Star, Ambassador, or Creator.
+- Haste's public account is `@mshuxley25`; a Verified badge is recognition, not platform-owner authority. Do not invent titles beyond the approved list under Chat.
 - Use preset avatars initially. No member-uploaded profile images in the initial scope.
 
 ### Social content
@@ -86,7 +86,8 @@ The community room persists; its message contents are ephemeral and must not be 
 - D1 stores room/member metadata, not chat message bodies.
 - Message contents are held in the Durable Object's SQLite storage only for the approved short retention window and removed by server-authoritative expiry/cleanup.
 - Do not persist message bodies to logs, analytics, D1, or reports by default.
-- The exact expiry duration and behavior must be approved before chat implementation.
+- The room is named Community Chat. Approved expiry: messages are removed 10 minutes after the last active member leaves; no countdown runs while anyone is inside; returning cancels it. The room itself is permanent.
+- Titles, highest first: Owner, Admin, Star Creator, VIP, Content Creator, Member. Only Owner and Admin carry authority. The Owner assigns Admin, Star Creator, VIP and Content Creator; Admins assign Star Creator only. VIP and Content Creator are Owner-only for now.
 
 ### Themes and appearance
 - Universal is the default theme.

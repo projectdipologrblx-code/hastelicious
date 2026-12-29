@@ -7,6 +7,7 @@ import type { Ctx } from "./types";
 import { ApiError, json, readJson, str } from "../lib/http";
 import { requireAuth, toPublicUser, type Auth, type PublicUser } from "../lib/session";
 import { hit } from "../lib/ratelimit";
+import { TITLE_COLS } from "../lib/titles";
 import { decodeCursor, encodeCursor, pageLimit } from "../lib/cursor";
 import { LIMITS, validBody } from "../lib/validate";
 import type { Env } from "../env";
@@ -26,6 +27,8 @@ interface AuthorCols {
   is_verified: number;
   display_name: string;
   avatar_key: string;
+  titles: string | null;
+  is_owner: number;
 }
 interface PostRow extends AuthorCols {
   id: string;
@@ -41,10 +44,10 @@ interface CommentRow extends AuthorCols {
   created_at: string;
 }
 
-const author = (r: AuthorCols): PublicUser => toPublicUser({ id: r.author_id, username: r.username, is_verified: r.is_verified, display_name: r.display_name, avatar_key: r.avatar_key });
+const author = (r: AuthorCols): PublicUser => toPublicUser({ id: r.author_id, username: r.username, is_verified: r.is_verified, display_name: r.display_name, avatar_key: r.avatar_key, titles: r.titles, is_owner: r.is_owner });
 
 const POST_SELECT = `SELECT p.id, p.author_id, p.body, p.created_at, p.updated_at, p.comments_count,
-       u.username, u.is_verified, pr.display_name, pr.avatar_key
+       u.username, u.is_verified, pr.display_name, pr.avatar_key, ${TITLE_COLS}
   FROM posts p
   JOIN users u ON u.id = p.author_id AND u.deleted_at IS NULL
   JOIN profiles pr ON pr.user_id = u.id`;
@@ -184,8 +187,8 @@ export async function reactionBreakdown(c: Ctx): Promise<Response> {
   const counts = await c.env.DB.prepare("SELECT reaction_type, COUNT(*) AS c FROM reactions WHERE post_id = ?1 GROUP BY reaction_type").bind(c.params.id).all<{ reaction_type: ReactionKey; c: number }>();
   // A sample of the most recent reactors per type (up to 20 each); the viewer is shown separately as “You”.
   const sample = await c.env.DB.prepare(
-    `SELECT reaction_type, id AS author_id, username, is_verified, display_name, avatar_key FROM (
-       SELECT r.reaction_type, u.id, u.username, u.is_verified, pr.display_name, pr.avatar_key,
+    `SELECT reaction_type, id AS author_id, username, is_verified, display_name, avatar_key, titles, is_owner FROM (
+       SELECT r.reaction_type, u.id, u.username, u.is_verified, pr.display_name, pr.avatar_key, ${TITLE_COLS},
               ROW_NUMBER() OVER (PARTITION BY r.reaction_type ORDER BY r.created_at DESC, r.id DESC) AS rn
        FROM reactions r
        JOIN users u ON u.id = r.user_id AND u.deleted_at IS NULL
@@ -210,7 +213,7 @@ export async function reactionBreakdown(c: Ctx): Promise<Response> {
 // ---- comments ----------------------------------------------------------------------------------------------
 
 const COMMENT_SELECT = `SELECT c.id, c.parent_comment_id, c.body, c.created_at, c.author_id,
-       u.username, u.is_verified, pr.display_name, pr.avatar_key
+       u.username, u.is_verified, pr.display_name, pr.avatar_key, ${TITLE_COLS}
   FROM comments c
   JOIN users u ON u.id = c.author_id AND u.deleted_at IS NULL
   JOIN profiles pr ON pr.user_id = u.id`;

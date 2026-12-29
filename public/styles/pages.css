@@ -14,7 +14,7 @@
 .chat .chh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--ln)}
 .msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .day{align-self:center;font-size:.76rem;color:var(--mu);background:var(--sf2);padding:2px 12px;border-radius:999px}
-.msg{display:flex;gap:10px}.msg .bd{min-width:0}.msg.old1{opacity:.9}.msg.old2{opacity:.82}.msg.me .bub{background:color-mix(in srgb,var(--a) 18%,var(--sf))}
+.msg{display:flex;gap:10px}.msg .bd{min-width:0;overflow-wrap:anywhere}.msg .bd>small{display:block}.msg .bub p{white-space:pre-wrap}.msg.grouped{margin-top:-8px}.msg .gap{width:34px;flex:none}.staff{margin-left:6px;font-size:.72rem;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 5px}.staff.owner{border-width:2px}.cstat{margin:0;padding:0 12px 4px;font-size:.82rem;color:var(--mu)}.cstat:empty{display:none}.chh h1{font-size:1.05rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cin .in{font-size:1rem;min-width:0;flex:1}.msg.me .bub{background:color-mix(in srgb,var(--a) 18%,var(--sf))}
 .msg .rb{opacity:0;transition:opacity .15s}.msg:hover .rb,.msg:focus-within .rb{opacity:1}@media(hover:none){.msg .rb{opacity:.7}}
 .cin{display:flex;gap:8px;padding:10px 12px calc(10px);border-top:1px solid var(--ln)}.cin .in{border-radius:999px}
 .ml{display:none;border-left:1px solid var(--ln);padding:12px;overflow:auto;flex-direction:column;gap:10px}

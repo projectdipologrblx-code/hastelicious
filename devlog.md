@@ -88,3 +88,9 @@ Status: **implemented and locally verified; not user-approved; not deployed.** R
 ## 2026-12-29 — Visual and interaction pass 2
 - Added `public/js/components/unavailable.js`. Modified `public/js/{main,lib/router,services/http-adapter}.js`, `layout/{app-shell,auth-layout}.js`, `pages/{feed,profile,chat,reports,dashboard}.js`, `components/{post-card,post-controller}.js`, `styles/layout.css`, `sw.js` (static-v3), `progress.md`.
 - Details, checks and limits: see `progress.md`, "Visual and interaction pass 2".
+
+## 2026-12-29 — Community Chat, titles and badges
+- Added migration `0004`, `src/api/{chat,titles}.ts`, `src/lib/titles.ts`, `components/badges.js`, six badge SVGs. Completed `ChatRoom`.
+- Extended router, session/member/post queries, API adapter, chat and profile pages, styles, `sw.js` (static-v4). Updated `instructions.md` (approved expiry and titles), docs and `progress.md`.
+- Tests and limits: see `progress.md`, "Community Chat and titles". Nothing deployed.
+- User decision: VIP and Content Creator are assigned and removed by the Owner only (`src/api/titles.ts`). Retested.

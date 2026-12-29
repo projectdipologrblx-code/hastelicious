@@ -48,9 +48,15 @@ Deferred: `chat_behavior` report targets are not validated until chat/reporting 
 - No third-party OAuth implementation in Phase 1.
 
 ## Decisions still required
-- Exact chat message retention duration.
 - Report evidence policy and retention.
 - Username reserved-name list (a small list is enforced in `src/lib/validate.ts`; needs approval).
 - Retention of soft-deleted posts and comments.
 - Whether follows are part of the initial release.
 - Account deletion/anonymization policy and any legal retention exceptions.
+
+## Migration 0004: titles and Community Chat
+- `member_titles(user_id, title_key, granted_by, granted_at)`: `admin`, `star_creator`, `vip`, `content_creator`. Owner stays in `owner_roles`; `member` is the unstored default.
+- Seeds the single `chat_rooms` row if none exists.
+- **Apply before deploying this code** (session, post and member queries read `member_titles`).
+- Title changes are logged in `moderation_events` as `owner_action` with category `title_grant:<key>` / `title_revoke:<key>`; `actor_user_id` is the real actor, who may be an Admin.
+- Owner provisioning is manual. Confirm the account's ID first: `SELECT id, username FROM users WHERE username = 'asta_kun117';` then `INSERT INTO owner_roles(user_id, role_key) VALUES(<id>, 'platform_owner');` (skip if the row exists).
