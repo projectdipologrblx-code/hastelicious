@@ -1,0 +1,6 @@
+# Local-only development variables.
+# Copy to .dev.vars and never commit real secrets.
+ENVIRONMENT=development
+# Required for any sign-in/registration. >= 32 random characters, e.g. `openssl rand -base64 48`.
+# Production/staging: `wrangler secret put AUTH_PEPPER` (never commit it). Auth fails closed without it.
+AUTH_PEPPER=replace-me-with-at-least-32-random-characters

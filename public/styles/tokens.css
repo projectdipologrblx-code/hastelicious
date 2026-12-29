@@ -1,0 +1,9 @@
+/* Hastelicious Hastelicious design tokens — themes: Universal + C/J/E/B/L; modes: light/dark (System resolved in JS) */
+html{--al:#2B6E6A;--a2l:#9AD6CC;--ad:#6CC4BA;--a2d:#245A56}
+html[data-theme=cherry-blossom]{--al:#B8366A;--a2l:#F4B0C8;--ad:#F5A3C2;--a2d:#7A2548}
+html[data-theme=golden-hour]{--al:#8A5A00;--a2l:#F0C25A;--ad:#F2C453;--a2d:#7A5200}
+html[data-theme=sunset-glow]{--al:#C2461A;--a2l:#F5A06A;--ad:#FF9D70;--a2d:#9A2F5F}
+html[data-theme=lavender-dream]{--al:#6A4FC0;--a2l:#C2B3F5;--ad:#BBAAFF;--a2d:#4A3A94}
+html[data-theme=royal-rose]{--al:#9B1F4A;--a2l:#E27A9C;--ad:#F28FB0;--a2d:#6E1636}
+html,html[data-mode=light]{--a:var(--al);--a2:var(--a2l);--on:#fff;--bg:color-mix(in srgb,var(--a) 5%,#fafaf9);--sf:#fff;--sf2:color-mix(in srgb,var(--a) 7%,#fff);--tx:#1b2124;--mu:#5a656d;--ln:color-mix(in srgb,var(--a) 14%,#dfe3e5);--sh:0 1px 2px rgba(20,30,40,.06),0 8px 24px -12px rgba(20,30,40,.14);color-scheme:light}
+html[data-mode=dark]{--a:var(--ad);--a2:var(--a2d);--on:#12161a;--bg:color-mix(in srgb,var(--a) 6%,#0f1214);--sf:color-mix(in srgb,var(--a) 5%,#171b1e);--sf2:color-mix(in srgb,var(--a) 10%,#1d2226);--tx:#e9edef;--mu:#9ba7af;--ln:color-mix(in srgb,var(--a) 16%,#2a3136);--sh:none;color-scheme:dark}

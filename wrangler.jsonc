@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hastelicious",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "workers_dev": true,
+
+  // Phase 2: serve the real frontend from ./public. API and health routes stay with the Worker;
+  // every other path falls back to index.html so clean client routes (e.g. /user/12) work.
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/health"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hastelicious-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "CHAT_ROOMS",
+        "class_name": "ChatRoom"
+      }
+    ]
+  },
+
+  "exports": {
+    "ChatRoom": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  }
+
+  // R2 intentionally disabled for the initial build.
+  // Do not add an r2_buckets binding unless explicitly approved.
+}
