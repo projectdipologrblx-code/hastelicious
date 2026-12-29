@@ -77,3 +77,10 @@
 
 ## 2026-12-17 — Phase 3 clarifications applied
 - Confirmed approved hashing approach and counting rules against the code: no source or schema changes needed. Recorded the PBKDF2 CPU benchmark caveat and a known counting/visibility gap for future comment deletion in `progress.md`.
+
+## Visual overhaul (2026-12-29)
+Status: **implemented and locally verified; not user-approved; not deployed.** Requested by the user per website_build.skill; presentation only, no phase change.
+- Changed: public/styles/{tokens,base,layout,components,pages}.css (surface/radius/status tokens, sky-wash background, floating phone tab bar, pill navigation, inputs, dialogs, states, profile banner, wrapping segmented tabs); error colour in js/components/{ui,report-dialog}.js; status colour in js/pages/dashboard.js.
+- Checked: local `wrangler dev` + local D1: register and post; 6 routes at 320/390/820/1366/1920 in light and dark without horizontal overflow (run before the segmented-tab wrap change); auth routes at 320; theme contrast computed.
+- Typecheck passes only with a temporary version fix: package.json pins `@cloudflare/workers-types` as "5.20261223.1." (trailing dot). Not changed.
+- Not tested: Safari/iOS, Firefox, real devices, screen readers, full keyboard pass, owner pages, dialogs, comments/reactions, remote D1.

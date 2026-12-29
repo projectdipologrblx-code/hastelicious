@@ -14,7 +14,7 @@ export const textField = ({ id, name = id, label, value = '', hint = '', maxleng
 export const pinInputs = () => html`<div class="pin" role="group" aria-label="Recovery PIN">${Array.from({ length: PIN_LENGTH }, (_, i) => html`<input inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off" aria-label="PIN digit ${i + 1}">`)}</div><small data-pin-status aria-live="polite">Enter exactly ${PIN_LENGTH} digits.</small>`;
 const pinStatus = (box, problem) => { const s = box.parentNode.querySelector('[data-pin-status]'), n = $$('input', box).filter((i) => i.value).length; if (s) s.textContent = problem || (n === PIN_LENGTH ? `All ${n} digits entered.` : `${n} of ${PIN_LENGTH} digits entered.`); };
 export const readPin = (root) => $$('.pin input', root).map((i) => i.value).join('');
-export const formError = () => html`<p class="mu" role="alert" data-error style="color:var(--a);min-height:1.2em"></p>`;
+export const formError = () => html`<p class="mu" role="alert" data-error style="color:var(--err);min-height:1.2em"></p>`;
 export const showError = (root, msg) => { const e = root.querySelector('[data-error]'); if (e) e.textContent = msg || ''; };
 /** One-time document-level behaviors for shared form widgets (password toggle, PIN boxes). */
 export function initFormBehaviors() {

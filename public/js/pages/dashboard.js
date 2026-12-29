@@ -7,7 +7,7 @@ import { barChart, hBars, stackedBar, sum } from '../components/charts.js';
 import { busy } from '../components/states.js';
 import { chip, note, segmented } from '../components/ui.js';
 let range = 30;
-const COLORS = { new: 'var(--a)', reviewing: 'var(--a2)', resolved: '#3aa86b', dismissed: 'var(--ln)' };
+const COLORS = { new: 'var(--a)', reviewing: 'var(--a2)', resolved: 'var(--ok)', dismissed: 'var(--ln)' };
 const kpi = (l, v, s = '') => html`<div class="card kpi"><small>${l}</small><b>${v}</b><small>${s}</small></div>`;
 const row = (l, v) => html`<div class="row"><span>${l}</span><b class="sp">${v}</b></div>`;
 export default async function dashboard() {
